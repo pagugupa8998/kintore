@@ -653,15 +653,45 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">Google Gemini（無料枠あり）のAPIキーを入れると、チャットが本物の生成AIになります。メニュー作成もAIの判断でそのまま反映されます。キーはこの端末の中にだけ保存され、Google以外には送られません。</p>
+      <p class="text-xs text-slate-300 leading-relaxed">AIの接続先を選んでAPIキー（無料）を入れると、チャットが本物の生成AIになります。メニュー作成もAIの判断でそのまま反映されます。キーはこの端末の中にだけ保存され、選んだ接続先以外には送られません。おすすめはGroq（キーの取得が簡単）。Groqにログインできない場合はOpenRouter（メールアドレスだけで登録できます）。</p>
       <p id="ai-status" class="text-xs font-bold text-orange-400"></p>
       <div class="space-y-2">
-        <label class="text-xs font-bold text-slate-400">Gemini APIキー</label>
-        <input id="ai-key-input" type="password" placeholder="APIキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        <label class="text-xs font-bold text-slate-400">接続先</label>
+        <select id="ai-provider-select" onchange="onAiProviderChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+          <option value="groq">Groq（おすすめ・無料）</option>
+          <option value="openrouter">OpenRouter（メール登録OK・無料）</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
       </div>
-      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="block text-center text-xs font-bold text-orange-400 bg-orange-500/10 border border-orange-500/30 rounded-xl py-2.5">無料キーを取得する（Google AI Studio）</a>
-      <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
-        <p class="text-xs font-bold text-slate-300">APIキーの取得手順</p>
+      <div class="space-y-2">
+        <label id="ai-key-label" class="text-xs font-bold text-slate-400">Groq APIキー</label>
+        <input id="ai-key-input" type="password" placeholder="gsk_ から始まるキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+      </div>
+      <a id="ai-getkey-link" href="https://console.groq.com/keys" target="_blank" rel="noopener" class="block text-center text-xs font-bold text-orange-400 bg-orange-500/10 border border-orange-500/30 rounded-xl py-2.5">無料キーを取得する（Groq）</a>
+      <div id="ai-howto-groq" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（Groq）</p>
+        <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
+          <li>上の「無料キーを取得する」ボタンを開く</li>
+          <li>GoogleまたはGitHubアカウントでログイン（初回は登録）</li>
+          <li>「Create API Key」を押す（名前は kintore など適当でOK）</li>
+          <li>表示された「gsk_」から始まるキーをコピーする（この画面でしか全文は見られないので必ずコピー）</li>
+          <li>ここに戻って、上の欄に貼り付けて「保存してON」を押す</li>
+          <li>保存すると自動で接続テストが走る。成功すればAIモード開始</li>
+        </ol>
+      </div>
+      <div id="ai-howto-openrouter" class="hidden bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（OpenRouter）</p>
+        <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
+          <li>上の「無料キーを取得する」ボタンを開く</li>
+          <li>「Sign up」から登録する（メールアドレスとパスワードだけでもOK。Google/GitHubでも可）</li>
+          <li>ログインできたら「Create Key」を押す（名前は kintore など適当でOK）</li>
+          <li>表示された「sk-or-」から始まるキーをコピーする</li>
+          <li>ここに戻って、上の欄に貼り付けて「保存してON」を押す</li>
+          <li>保存すると自動で接続テストが走る。成功すればAIモード開始（無料モデルを自動で使う設定になっています）</li>
+        </ol>
+      </div>
+      <div id="ai-howto-gemini" class="hidden bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（Gemini）</p>
         <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
           <li>上の「無料キーを取得する」ボタンを開く</li>
           <li>Googleアカウントでログイン（学校のアカウントで作れないときは個人のアカウントで）</li>
@@ -2185,29 +2215,70 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
 // AI連携（Google Gemini）：キーはこの端末のlocalStorageにだけ保存
 // =========================================================================
 const AI_KEY_LS = 'burnfit_ai_key';
-function getAiKey() { try { return localStorage.getItem(AI_KEY_LS) || '';} catch (e) { return '';}}
+const GROQ_KEY_LS = 'burnfit_groq_key';
+const AI_PROVIDER_LS = 'burnfit_ai_provider';
+function getAiProvider() { try { const v = localStorage.getItem(AI_PROVIDER_LS); return ['gemini', 'openrouter'].includes(v)? v: 'groq';} catch (e) { return 'groq';}}
+const OR_KEY_LS = 'burnfit_openrouter_key';
+function aiKeyLs(p) { return p === 'gemini'? AI_KEY_LS: p === 'openrouter'? OR_KEY_LS: GROQ_KEY_LS;}
+function getProviderKey(p) { try { return localStorage.getItem(aiKeyLs(p)) || '';} catch (e) { return '';}}
+function setProviderKey(p, v) { try { if (v) localStorage.setItem(aiKeyLs(p), v); else localStorage.removeItem(aiKeyLs(p));} catch (e) {}}
+function openAiConfig(p) {
+if (p === 'openrouter') return { url: 'https://openrouter.ai/api/v1/chat/completions', models: ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free']};
+return { url: 'https://api.groq.com/openai/v1/chat/completions', models: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant']};
+}
+function getAiKey() { return getProviderKey(getAiProvider());}
+function aiProviderName(p) { return p === 'gemini'? 'Gemini': p === 'openrouter'? 'OpenRouter': 'Groq';}
 function updateAiModeBtn() {
 const b = document.getElementById('ai-mode-btn');
 if (b) b.innerText = getAiKey()? 'AI連携：ON': 'AI連携：OFF';
 const st = document.getElementById('ai-status');
 if (st) {
-let txt = getAiKey()? '現在の状態：AIモード ON（生成AIで返答します）': '現在の状態：AIモード OFF（内蔵の応答で返答します）';
+let txt = getAiKey()? '現在の状態：AIモード ON（' + aiProviderName(getAiProvider()) + 'で返答します）': '現在の状態：AIモード OFF（内蔵の応答で返答します）';
 const tr = safeParse('burnfit_ai_test', null);
-if (tr && getAiKey()) txt += tr.ok? ` ／ 前回の接続テスト：成功（${tr.model}）`: ` ／ 前回の接続テスト：失敗（${tr.reason}）`;
+if (tr && getAiKey() && (tr.provider || 'gemini') === getAiProvider()) txt += tr.ok? ` ／ 前回の接続テスト：成功（${tr.model}）`: ` ／ 前回の接続テスト：失敗（${tr.reason}）`;
 st.innerText = txt;
 }
 }
 function openAiSettings() {
 document.getElementById('ai-key-input').value = '';
+const sel = document.getElementById('ai-provider-select');
+if (sel) sel.value = getAiProvider();
+refreshAiProviderUi();
 updateAiModeBtn();
 document.getElementById('ai-settings-modal').classList.remove('hidden');
 if (window.lucide) lucide.createIcons();
 }
 function closeAiSettings() { document.getElementById('ai-settings-modal').classList.add('hidden');}
+function refreshAiProviderUi() {
+const p = getAiProvider();
+const label = document.getElementById('ai-key-label');
+if (label) label.innerText = aiProviderName(p) + ' APIキー';
+const link = document.getElementById('ai-getkey-link');
+if (link) {
+if (p === 'gemini') { link.href = 'https://aistudio.google.com/apikey'; link.innerText = '無料キーを取得する（Google AI Studio）';}
+else if (p === 'openrouter') { link.href = 'https://openrouter.ai/settings/keys'; link.innerText = '無料キーを取得する（OpenRouter）';}
+else { link.href = 'https://console.groq.com/keys'; link.innerText = '無料キーを取得する（Groq）';}
+}
+const hg = document.getElementById('ai-howto-groq');
+const hm = document.getElementById('ai-howto-gemini');
+const ho = document.getElementById('ai-howto-openrouter');
+if (hg) hg.classList.toggle('hidden', p !== 'groq');
+if (hm) hm.classList.toggle('hidden', p !== 'gemini');
+if (ho) ho.classList.toggle('hidden', p !== 'openrouter');
+const inp = document.getElementById('ai-key-input');
+if (inp) inp.placeholder = p === 'gemini'? 'APIキーを貼り付け': p === 'openrouter'? 'sk-or- から始まるキーを貼り付け': 'gsk_ から始まるキーを貼り付け';
+}
+function onAiProviderChange() {
+const sel = document.getElementById('ai-provider-select');
+try { localStorage.setItem(AI_PROVIDER_LS, sel && ['gemini', 'openrouter'].includes(sel.value)? sel.value: 'groq');} catch (e) {}
+document.getElementById('ai-key-input').value = '';
+refreshAiProviderUi();
+updateAiModeBtn();
+}
 async function saveAiKey() {
 const v = (document.getElementById('ai-key-input').value || '').trim();
 if (!v) { alert('APIキーを入力してください。'); return;}
-try { localStorage.setItem(AI_KEY_LS, v);} catch (e) {}
+setProviderKey(getAiProvider(), v);
 updateAiModeBtn();
 closeAiSettings();
 pushChat('coach', 'AIモードをONにしたよ。接続テストをするね…');
@@ -2215,7 +2286,7 @@ const r = await testAiConnection(v);
 if (r.ok) pushChat('coach', `接続テスト成功（${r.model} が応答）。これからは生成AIが答えるよ。普通に話しかけてみて。`);
 else pushChat('coach', `キーは保存したけど、接続テストで失敗したよ。理由：${r.reason}。キーのコピーミスがないか、AI連携の設定画面で確認してみて。`);
 }
-async function testAiConnection(keyOverride) {
+async function testGeminiConnection(keyOverride) {
 const key = ((document.getElementById('ai-key-input') || {}).value || '').trim() || (keyOverride || '').trim() || getAiKey();
 const resultEl = document.getElementById('ai-test-result');
 const show = msg => { if (resultEl) resultEl.innerText = msg;};
@@ -2233,7 +2304,7 @@ body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '「OK」と�
 if (!res.ok) { lastStatus = res.status; continue;}
 const data = await res.json();
 if (data && Array.isArray(data.candidates)) {
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: true, model, at: localDateStr()}));} catch (e) {}
+try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: true, model, provider: 'gemini', at: localDateStr()}));} catch (e) {}
 show(`接続テスト成功：${model} が応答しました。AIモードが使えます。`);
 updateAiModeBtn();
 return { ok: true, model};
@@ -2246,13 +2317,54 @@ if (lastStatus === 400 || lastStatus === 403) reason = 'キーが無効のよう
 else if (lastStatus === 429) reason = '無料枠の上限に達しています。時間をおいて試してください';
 else if (lastStatus === '通信エラー') reason = '通信エラーです。ネット接続を確認してください。※このプレビュー画面で開いている場合は通信できません。GitHub Pagesの実際のサイトで開いて試してください';
 else reason = `サーバーから応答がありませんでした（${lastStatus}）`;
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: false, reason, at: localDateStr()}));} catch (e) {}
+try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: false, reason, provider: 'gemini', at: localDateStr()}));} catch (e) {}
 show('接続テスト失敗：' + reason);
 updateAiModeBtn();
 return { ok: false, reason};
 }
+async function testOpenAiConnection(keyOverride) {
+const key = ((document.getElementById('ai-key-input') || {}).value || '').trim() || (keyOverride || '').trim() || getAiKey();
+const resultEl = document.getElementById('ai-test-result');
+const show = msg => { if (resultEl) resultEl.innerText = msg;};
+if (!key) { show('キーが入力されていません。上の欄にキーを貼ってから押してください。'); return { ok: false, reason: 'キー未入力'};}
+show('接続テスト中…');
+const cfg = openAiConfig(getAiProvider());
+const models = cfg.models;
+let lastStatus = null;
+for (const model of models) {
+try {
+const res = await fetch(cfg.url, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
+body: JSON.stringify({ model, messages: [{ role: 'user', content: '「OK」とだけ答えてください'}], temperature: 0, max_tokens: 50})
+});
+if (!res.ok) { lastStatus = res.status; if (res.status === 401 || res.status === 429) break; continue;}
+const data = await res.json();
+const txt = data && data.choices && data.choices[0] && data.choices[0].message? (data.choices[0].message.content || ''): '';
+if (txt) {
+try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: true, model, provider: getAiProvider(), at: localDateStr()}));} catch (e) {}
+show(`接続テスト成功：${model} が応答しました。AIモードが使えます。`);
+updateAiModeBtn();
+return { ok: true, model};
+}
+lastStatus = '応答形式エラー';
+} catch (e) { lastStatus = '通信エラー';}
+}
+let reason;
+if (lastStatus === 401 || lastStatus === 403) reason = 'キーが無効のようです。コピーし直してみてください';
+else if (lastStatus === 429) reason = '無料枠の上限に達しています。時間をおいて試してください';
+else if (lastStatus === '通信エラー') reason = '通信エラーです。ネット接続を確認してください。※このプレビュー画面で開いている場合は通信できません。GitHub Pagesの実際のサイトで開いて試してください';
+else reason = `サーバーから応答がありませんでした（${lastStatus}）`;
+try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: false, reason, provider: getAiProvider(), at: localDateStr()}));} catch (e) {}
+show('接続テスト失敗：' + reason);
+updateAiModeBtn();
+return { ok: false, reason};
+}
+async function testAiConnection(keyOverride) {
+return getAiProvider() === 'gemini'? testGeminiConnection(keyOverride): testOpenAiConnection(keyOverride);
+}
 function clearAiKey() {
-try { localStorage.removeItem(AI_KEY_LS);} catch (e) {}
+try { localStorage.removeItem(AI_KEY_LS); localStorage.removeItem(GROQ_KEY_LS); localStorage.removeItem(OR_KEY_LS);} catch (e) {}
 updateAiModeBtn();
 closeAiSettings();
 }
@@ -2307,6 +2419,32 @@ const sys = [
 'ユーザー「胸が筋肉痛だから、今日は軽めで」→ あなた「胸は外して、軽めで組むね。無理しないのが正解。\n[MENU cond=tired,sore=胸]」',
 'ユーザー「プロテインっていつ飲むのがいい？」→ あなた「タイミングより1日の合計量が大事だよ。目安は体重×1.6〜2g。トレ後の食事と一緒に摂るのが続けやすいよ。」（コマンドなし）'
 ].join('\n');
+if (getAiProvider() !== 'gemini') {
+const msgs = [{ role: 'system', content: sys}];
+const hist = chatMsgs.slice(0, -1).slice(-10).map(m => ({ role: m.role === 'me'? 'user': 'assistant', content: m.text}));
+while (hist.length && hist[0].role !== 'user') hist.shift();
+if (!hist.length) hist.push({ role: 'user', content: userText});
+msgs.push(...hist);
+const gcfg = openAiConfig(getAiProvider());
+const gmodels = gcfg.models;
+let gErr = null;
+for (const model of gmodels) {
+try {
+const res = await fetch(gcfg.url, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
+body: JSON.stringify({ model, messages: msgs, temperature: 0.4, max_tokens: 1000})
+});
+if (!res.ok) { gErr = new Error('HTTP ' + res.status); if (res.status === 401 || res.status === 429) break; continue;}
+const data = await res.json();
+const txt = data && data.choices && data.choices[0] && data.choices[0].message? (data.choices[0].message.content || '').trim(): '';
+if (!txt) { gErr = new Error('empty response'); continue;}
+const applied = applyAiMenuCommand(txt);
+return applied.text + (applied.menu? '\n' + menuSummaryText(): '');
+} catch (e) { gErr = e;}
+}
+throw gErr || new Error('AI request failed');
+}
 const contents = buildGeminiContents();
 if (!contents.length) contents.push({ role: 'user', parts: [{ text: userText}]});
 const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
