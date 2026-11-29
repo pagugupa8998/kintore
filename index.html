@@ -2,9 +2,25 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BurnFit クローン - 筋トレ記録アプリ</title>
-  <meta name="theme-color" content="#f97316">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BurnFit - 筋トレ記録アプリ</title>
+  <meta name="theme-color" content="#020617">
+  <style>
+    /* 端末セーフエリア＆モバイル表示の調整 */
+    #app-header { padding-top: env(safe-area-inset-top); }
+    #bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+    body { padding-bottom: calc(6rem + env(safe-area-inset-bottom)) !important; }
+    #chat-messages { max-height: 55vh; }
+    input:not(#active-workout-name), textarea { font-size: 16px !important; }
+    /* デザイン刷新（v25） */
+    body { background-image: radial-gradient(120% 55% at 50% -8%, rgba(249,115,22,.16), rgba(249,115,22,0) 60%); background-attachment: fixed; }
+    #app-header { box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+    #bottom-nav { box-shadow: 0 -10px 32px rgba(0,0,0,.4); }
+    #bottom-nav button.text-orange-500 { background: rgba(249,115,22,.13); }
+    .hero-btn-sub { background: rgba(255,255,255,.22); color: #431407; border: 1px solid rgba(255,255,255,.4); backdrop-filter: blur(4px); }
+    .hero-btn-sub:hover { background: rgba(255,255,255,.32); }
+    .tour-highlight { outline: 3px solid rgba(249,115,22,.9); outline-offset: 3px; }
+  </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -158,9 +174,9 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
 <body class="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white pb-24">
 
   <!-- 共通ヘッダー -->
-  <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+  <header id="app-header" class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2">
-      <div class="bg-gradient-to-tr from-orange-500 to-amber-400 p-2 rounded-xl text-slate-950 shadow-md shadow-orange-500/20">
+      <div class="bg-gradient-to-tr from-orange-500 to-amber-400 p-2 rounded-2xl text-slate-950 shadow-md shadow-orange-500/20">
         <i data-lucide="dumbbell" class="w-6 h-6 stroke-[2.5]"></i>
       </div>
       <div>
@@ -185,33 +201,33 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
         ========================================== -->
     <div id="tab-dashboard" class="tab-content space-y-6">
       <!-- クイック統計 -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-3 text-center">
+      <div id="tour-stats" class="grid grid-cols-3 gap-3">
+        <div class="bg-slate-800/40 border border-slate-800 rounded-3xl p-4 text-center shadow-lg">
           <span class="text-xs text-slate-400 block mb-1">今週の記録</span>
-          <span id="stat-weekly-count" class="text-xl font-extrabold text-orange-400">0回</span>
+          <span id="stat-weekly-count" class="text-2xl font-black text-orange-400">0回</span>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-3 text-center">
+        <div class="bg-slate-800/40 border border-slate-800 rounded-3xl p-4 text-center shadow-lg">
           <span class="text-xs text-slate-400 block mb-1">総セット数</span>
-          <span id="stat-total-sets" class="text-xl font-extrabold text-amber-400">0</span>
+          <span id="stat-total-sets" class="text-2xl font-black text-amber-400">0</span>
         </div>
-        <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-3 text-center">
+        <div class="bg-slate-800/40 border border-slate-800 rounded-3xl p-4 text-center shadow-lg">
           <span class="text-xs text-slate-400 block mb-1">総ボリューム</span>
-          <span id="stat-total-volume" class="text-xl font-extrabold text-emerald-400">0t</span>
+          <span id="stat-total-volume" class="text-2xl font-black text-emerald-400">0t</span>
         </div>
       </div>
 
       <!-- 今日の調子・開始アクション -->
-      <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-5 shadow-xl relative overflow-hidden">
-        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl -z-10"></div>
-        <h2 class="text-lg font-bold text-white mb-1">今日も限界を突破しよう！ 🔥</h2>
-        <p class="text-sm text-slate-400 mb-5">ルーティンを選択するか、自由なトレーニングで今日の一歩を記録しましょう。</p>
+      <div id="tour-hero" class="bg-gradient-to-br from-orange-500 to-amber-500 border border-orange-400/60 rounded-3xl p-5 shadow-xl shadow-orange-500/25 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl" style="background:rgba(255,255,255,.16)"></div>
+        <h2 class="text-xl font-black text-slate-950 mb-1">今日も限界を突破しよう！ 🔥</h2>
+        <p class="text-sm font-semibold text-slate-900 mb-5">ルーティンを選択するか、自由なトレーニングで今日の一歩を記録しましょう。</p>
         
         <div class="flex gap-3">
-          <button onclick="startWorkout('自由ワークアウト')" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold text-sm py-3.5 px-4 rounded-xl transition shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2">
+          <button onclick="startWorkout('自由ワークアウト')" class="flex-1 bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-sm py-3.5 px-4 rounded-xl transition shadow-xl flex items-center justify-center gap-2">
             <i data-lucide="play" class="w-4 h-4 fill-current"></i>
             クイックスタート
           </button>
-          <button onclick="switchTab('routine')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-sm py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+          <button onclick="switchTab('routine')" class="flex-1 hero-btn-sub font-bold text-sm py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             ルーティンを選ぶ
           </button>
@@ -220,16 +236,25 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
 
 
       <!-- メニュー生成への入口 -->
-      <div class="bg-slate-800/30 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div id="tour-menu-entry" class="bg-gradient-to-br from-slate-800 to-slate-900 border border-orange-500/30 rounded-3xl p-4 flex items-center justify-between gap-3 shadow-lg">
         <div>
-          <h3 class="font-bold text-slate-200 text-sm">今日のメニューはおまかせ</h3>
+          <h3 class="font-bold text-white text-sm">今日のメニューはおまかせ</h3>
           <p class="text-[11px] text-slate-400 mt-0.5">コーチとチャットしながら、自重・ジム・両方のメニューを自動生成できます。</p>
         </div>
         <button onclick="switchTab('coach')" class="shrink-0 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-orange-500/20">メニューを作る</button>
       </div>
 
+      <!-- 使い方への入口 -->
+      <button onclick="openAppGuide()" class="w-full bg-slate-800/30 hover:bg-slate-800/60 border border-slate-800 rounded-3xl p-4 flex items-center justify-between gap-3 transition shadow-lg">
+        <span class="flex items-center gap-2 font-bold text-slate-200 text-sm">
+          <i data-lucide="book-open" class="w-5 h-5 text-orange-400"></i>
+          アプリの使い方
+        </span>
+        <span class="text-[11px] text-slate-400">画面ごとの説明を見る</span>
+      </button>
+
       <!-- カレンダーサマリー -->
-      <div class="bg-slate-800/30 border border-slate-800 rounded-2xl p-4">
+      <div class="bg-slate-800/30 border border-slate-800 rounded-3xl p-4 shadow-lg">
         <div class="flex justify-between items-center mb-4">
           <div class="flex items-center gap-2">
             <i data-lucide="calendar" class="w-5 h-5 text-orange-400"></i>
@@ -255,7 +280,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
         </div>
       </div>
 
-    <div class="space-y-5 pt-2">
+    <div id="tour-analytics" class="space-y-5 pt-2">
       <div>
         <h2 class="text-xl font-bold text-white">トレーニング分析</h2>
         <p class="text-xs text-slate-400">筋肉の部位別バランスや総運動量をチェック</p>
@@ -263,11 +288,11 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
 
       <!-- 統計サマリー -->
       <div class="grid grid-cols-2 gap-4">
-        <div class="bg-slate-800/40 border border-slate-800 rounded-2xl p-4">
+        <div class="bg-slate-800/40 border border-slate-800 rounded-3xl p-4 shadow-lg">
           <span class="text-xs text-slate-400 block mb-1">総ワークアウト</span>
           <span id="analytics-total-count" class="text-2xl font-black text-orange-400">0回</span>
         </div>
-        <div class="bg-slate-800/40 border border-slate-800 rounded-2xl p-4">
+        <div class="bg-slate-800/40 border border-slate-800 rounded-3xl p-4 shadow-lg">
           <span class="text-xs text-slate-400 block mb-1">完了セット数</span>
           <span id="analytics-total-sets" class="text-2xl font-black text-amber-400">0セット</span>
         </div>
@@ -333,7 +358,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     </div>
 
       <!-- データのバックアップ -->
-      <div class="bg-slate-800/30 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div id="tour-backup" class="bg-slate-800/30 border border-slate-800 rounded-2xl p-4 space-y-3">
         <h3 class="font-bold text-slate-200 flex items-center gap-2">
           <i data-lucide="save" class="w-5 h-5 text-emerald-400"></i>
           データのバックアップ
@@ -567,7 +592,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
   <!-- ==========================================
       下部ナビゲーションバー
       ========================================== -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80">
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80">
     <div class="max-w-md mx-auto px-4 py-2 flex justify-between items-center text-center">
       <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl transition text-orange-500">
         <i data-lucide="dumbbell" class="w-5 h-5"></i>
@@ -607,9 +632,71 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     .g-floor { stroke: #475569; stroke-width: 2; }
     .g-fill { fill: #fb923c; }
   </style>
+  <div id="tour-bar" class="hidden fixed left-0 right-0 z-50 px-4" style="bottom: calc(5.25rem + env(safe-area-inset-bottom))">
+    <div class="max-w-md mx-auto bg-slate-900 border border-orange-500/40 rounded-3xl shadow-2xl p-4 space-y-2 animate-scaleUp">
+      <div class="flex items-center justify-between">
+        <span id="tour-step-label" class="text-[11px] font-black text-orange-400">1 / 10</span>
+        <button onclick="endTour()" class="text-[11px] font-bold text-slate-400 hover:text-slate-200">ツアーを終わる</button>
+      </div>
+      <h3 id="tour-title" class="font-black text-white text-base"></h3>
+      <p id="tour-text" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="tour-back-btn" onclick="tourBack()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm py-2.5 rounded-xl border border-slate-700">戻る</button>
+        <button id="tour-next-btn" onclick="tourNext()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold text-sm py-2.5 rounded-xl shadow-lg shadow-orange-500/20">次へ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-guide-modal" onclick="if(event.target===this)closeAppGuide()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center py-2">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-5 shadow-2xl animate-scaleUp">
+      <div class="flex justify-between items-start">
+        <h3 class="font-bold text-lg text-white">アプリの使い方</h3>
+        <button onclick="closeAppGuide()" class="text-slate-500 hover:text-slate-300 p-1.5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <button onclick="startTour()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-extrabold text-sm py-3.5 rounded-xl shadow-lg shadow-orange-500/20 transition">▶ 画面を移動しながら教えてもらう</button>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">全体の流れ</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">基本は3ステップです。<br>1. メニューを決める（メニュー生成タブか、ホームから自由に開始）<br>2. ワークアウトタブでセットごとに記録する<br>3. 「完了」を押せば履歴に残り、ホームの分析に反映されます</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">① ホーム（ダッシュボード）</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">・上の3つの数字：今週の記録（回数）・総セット数・総ボリューム（総重量）<br>・「クイックスタート」：その場で自由なトレーニングを開始。「ルーティンを選ぶ」はルーティン画面へ<br>・「メニューを作る」：メニュー生成タブへの近道<br>・カレンダー履歴：やった日に印がつきます。「すべて表示」で履歴タブへ<br>・トレーニング分析：部位別ボリューム割合（バー）、部位バランス（ドーナツグラフ）、部位ごとの記録、直近4週間の部位別推移、記録に合わせたアドバイス<br>・データのバックアップ：記録はこの端末の中にだけ保存されています。ときどき「書き出す」で保存し、機種変更のときは「読み込む」で復元できます</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">② ワークアウト（記録する画面）</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">・開始すると経過時間が出ます。「一時停止」でタイマーを止められます。名前はタップで変更できます<br>・種目ごとに、セットの重量（kg）と回数を入力してチェック。前回の記録が参考に表示されます<br>・各種目の「やり方」ボタン：図解で、効く部位・手順・ポイント・よくあるミスが見られます<br>・インターバル設定：休憩を30/45/60/90/120秒から選んで「スタート」。終わると通知で知らせます（先に「通知を許可」を押してください。iPhoneはホーム画面に追加したアプリから開いたときに通知が使えます）。「+10秒」で延長できます<br>・「インターバル中は画面を消さない」にチェックすると、タイマー中に画面が消えません<br>・途中で他のタブに移っても、上にタイマーのボタンが出るのでタップで戻れます<br>・「種目を追加する」：一覧（検索・部位フィルターつき）から追加。自分だけの種目を作ることもできます<br>・終わったら右上の「完了」で保存。中止は一番下の「ワークアウトを破棄」</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">③ ルーティン</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">よく使うメニューの登録帳です。右上「作成」で名前と種目を登録しておくと、一覧から選ぶだけでその構成のままワークアウトが始まります。いらなくなったら削除できます。コーチの自動メニューと違って、自分で決めた固定メニュー用です。</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">④ 履歴</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">月間カレンダーで過去の記録を振り返る画面です。矢印で前月・次月へ移動、日付をタップするとその日の内容（種目・セット・重量・回数）が出ます。過去の記録はここから編集・削除もできます。</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="text-sm font-bold text-orange-400">⑤ メニュー生成（コーチとチャット）</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">チャットで話すだけで、今日のメニューを自動で作ってくれます。<br>・作り方：「今日のメニュー作って」と送るだけ。その日のDay（Day1 胸＋背中 → Day2 肩＋腕 → Day3 腹筋 → 休み）のメニューが出ます<br>・条件は言葉で追加できます：時間（「20分で」「1時間」）、場所と器具（「ジムで」「自重で」「両方で」）、目的（「筋肥大で」「筋力つけたい」「引き締めたい」「初心者」）、休憩時間（「休憩60秒で」）、部位の指定（「背中のメニュー作って」「腹筋だけ」）<br>・筋肉痛の部位は「胸が筋肉痛だから変えて」で除外、「筋肉痛治った」で戻ります。疲れている日は「軽くして」で軽めにもできます<br>・気に入らなければ「別のメニューにして」で作り直せます<br>・メニューができたら、チャット下の「このメニューで開始する」ボタンで記入画面にそのまま飛べます。種目を全部やり終えて「完了」すると、次のDayに進みます<br>・相談や計算もできます：「ベンチプレスのフォーム教えて」、「体重60kg」と言うとタンパク質やカロリーを計算、「クレアチンって何？」「腹筋を割りたい」「今週何回やった？」「励まして」など。「もっと詳しく」「他には？」と続けて聞けます<br>・困ったら「何ができる？」で一覧が出ます</p>
+      </div>
+
+      <button onclick="closeAppGuide()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm py-3 rounded-xl border border-slate-700">閉じる</button>
+    </div>
+    </div>
+  </div>
+
   <div id="exercise-guide-modal" onclick="if(event.target===this)closeExerciseGuide()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
     <div class="min-h-full flex items-center justify-center py-2">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-scaleUp">
       <div class="flex justify-between items-start">
         <div>
           <h3 id="guide-title" class="font-bold text-lg text-white">種目名</h3>
@@ -808,6 +895,19 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     // アイコン用ライブラリが読み込めなかった場合でも、アプリ全体が止まらないようにする
     if (typeof lucide === 'undefined') { window.lucide = { createIcons: function() {} }; }
 
+    // =========================================================================
+    // 目次
+    //   1. プリセットデータ定義（種目マスタ）
+    //   2. 状態管理（state / 保存・読み込み）
+    //   3. 自動コーチ＆チャット（メニュー生成・ルール応答・拡張パターン集）
+    //   4. バックアップ / 記録中ワークアウトの復元 / バックグラウンド通知
+    //   5. 初期化 / タブ切り替え
+    //   6. ダッシュボード / ワークアウト進行 / レストタイマー / Wake Lock
+    //   7. 種目ガイド（図解イラスト）
+    //   8. 種目選択モーダル / ルーティン / 履歴 / 履歴編集 / アナリティクス
+    //   ※ 使い方ガイドの本文はHTML側の #app-guide-modal にある
+    // =========================================================================
+
     // --- プリセットデータ定義 ---
     const PRESET_EXERCISES = [
       { id: 'ex-1', name: 'ベンチプレス', category: '胸', type: 'weight' },
@@ -887,6 +987,9 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     }
 
     // 保存データが壊れていてもアプリ全体が止まらないようにする
+    // アイコン再描画（CDNのlucideが読めていない環境でも落とさない共通入口）
+    function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+
     function safeParse(key, fallback) {
       try {
         const v = JSON.parse(localStorage.getItem(key));
@@ -1143,7 +1246,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       coachState.menu = { date: localDateStr(), dayIndex: dayIdx, dayTitle: day.title, mode, purpose, items, totalSets, totalReps, counted: false, kind: 'day' };
       saveCoach();
       renderCoachStartArea();
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
 
     // 部位別メニュー（チャットで「背中をやりたい」と言われたとき用）
@@ -1212,7 +1315,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       coachState.menu = { date: localDateStr(), dayIndex: -1, dayTitle: `${cat}トレーニング`, mode, purpose, items, totalSets, totalReps, counted: false, kind: 'part', part: cat };
       saveCoach();
       renderCoachStartArea();
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
 
     function renderCoachStartArea() {
@@ -1371,7 +1474,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
           renderRoutines();
           renderHistory();
           renderAnalytics();
-          lucide.createIcons();
+          refreshIcons();
           let restoredExtra = false;
           if (data.coach && typeof data.coach === 'object') { try { localStorage.setItem(COACH_KEY, JSON.stringify(data.coach)); restoredExtra = true; } catch (e) {} }
           if (Array.isArray(data.chat)) { try { localStorage.setItem(CHAT_KEY, JSON.stringify(data.chat)); restoredExtra = true; } catch (e) {} }
@@ -1494,8 +1597,9 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       renderRoutines();
       renderHistory();
       renderAnalytics();
-      
-      lucide.createIcons();
+      maybeAutoStartTour();
+
+      refreshIcons();
     });
 
     // --- タブ切り替え ---
@@ -1535,7 +1639,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
         renderChat();
       }
 
-      lucide.createIcons();
+      refreshIcons();
     }
 
     // --- 時間フォーマッタ ---
@@ -1861,7 +1965,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
         listContainer.appendChild(exCard);
       });
 
-      lucide.createIcons();
+      refreshIcons();
     }
 
     // セットデータの更新
@@ -2067,11 +2171,101 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       const gm = document.getElementById('exercise-guide-modal');
       gm.classList.remove('hidden');
       gm.scrollTop = 0;
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
     function closeExerciseGuide() {
       document.getElementById('exercise-guide-modal').classList.add('hidden');
     }
+    function openAppGuide() {
+      const gm = document.getElementById('app-guide-modal');
+      gm.classList.remove('hidden');
+      gm.scrollTop = 0;
+      refreshIcons();
+    }
+    function closeAppGuide() {
+      document.getElementById('app-guide-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 使い方ツアー：実際の画面を移動しながら1つずつ案内する
+    // =========================================================================
+    const TOUR_STEPS = [
+      { tab: 'dashboard', target: null, title: 'ようこそ！', text: 'このアプリは筋トレの記録アプリです。「次へ」を押すと、実際の画面を移動しながら使い方を1つずつ案内します。途中でやめたいときは「ツアーを終わる」を押してください。' },
+      { tab: 'dashboard', target: 'tour-stats', title: 'ホームの数字', text: '上の3つの数字は、今週の記録（回数）・総セット数・総ボリューム（総重量）です。トレーニングを完了すると自動で増えていきます。' },
+      { tab: 'dashboard', target: 'tour-hero', title: 'トレーニングの始め方', text: '「クイックスタート」を押すと、その場で自由なトレーニングを始められます。「ルーティンを選ぶ」は、登録しておいたメニューから始めるボタンです。' },
+      { tab: 'dashboard', target: 'tour-menu-entry', title: 'メニューはおまかせ', text: '今日のメニューを決めるのが面倒なときは「メニューを作る」へ。コーチとチャットしながら、今日のメニューを自動で作れます。' },
+      { tab: 'coach', target: 'chat-input', title: 'コーチとチャット', text: 'ここがメニュー生成の画面です。下の入力欄に「今日のメニュー作って」「ジムで背中を30分」「胸が筋肉痛だから変えて」のように送ると、条件に合ったメニューができます。次のステップで実際に作ってみます。' },
+      { tab: 'coach', target: 'chat-messages', action: 'genMenu', title: 'メニューの作り方', text: 'チャットに送ると、こんなふうにメニューが作られます。「別のメニューにして」で作り直し、「ジムで20分」「胸が筋肉痛だから変えて」「軽くして」で条件の変更もできます。部位を指定すれば、その部位だけのメニューにもなります。' },
+      { tab: 'coach', target: 'coach-start-area', title: 'メニューで始める', text: 'メニューができると、ここに「このメニューで開始する」ボタンが出ます。押すと記録画面にそのまま進めます。全部やり終えると、メニューは次のDay（Day1 胸＋背中 → Day2 肩＋腕 → Day3 腹筋）に自動で進みます。' },
+      { tab: 'workout', target: null, title: '記録する画面', text: 'トレーニングを始めると、ここに種目が出ます。セットごとに重量と回数を入力してチェックを押すと記録されます。各種目の「やり方」ボタンでは図解も見られます。休憩タイマー（インターバル）もこの画面にあります。' },
+      { tab: 'routine', target: null, title: 'ルーティン', text: 'よく使うメニューはここに登録しておけます。右上の「作成」から名前と種目を登録すると、次からは選ぶだけでそのメニューで始められます。' },
+      { tab: 'history', target: null, title: '履歴', text: '過去の記録はカレンダーで振り返れます。日付を押すとその日の内容が出て、編集や削除もできます。矢印で前月・次月にも移れます。' },
+      { tab: 'dashboard', target: 'tour-analytics', title: 'トレーニング分析', text: 'ホームの下の方には分析があります。部位ごとの割合、バランスのドーナツグラフ、部位ごとの記録、直近4週間の推移、アドバイスが見られます。' },
+      { tab: 'dashboard', target: 'tour-backup', title: '大事：バックアップ', text: '記録はこの端末の中にだけ保存されています。ときどき「書き出す」で保存しておくと、機種変更のときに「読み込む」で戻せます。これで案内は終わりです。お疲れさま！' }
+    ];
+    let tourIndex = -1;
+    function clearTourHighlight() {
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+    }
+    function startTour() {
+      closeAppGuide();
+      tourIndex = 0;
+      document.getElementById('tour-bar').classList.remove('hidden');
+      showTourStep();
+    }
+    function showTourStep() {
+      const st = TOUR_STEPS[tourIndex];
+      clearTourHighlight();
+      switchTab(st.tab);
+      if (st.action === 'genMenu') {
+        try {
+          if (!coachState.menu || !coachState.menu.items || coachState.menu.items.length === 0) {
+            const inp = document.getElementById('chat-input');
+            inp.value = '今日のメニュー作って';
+            sendChat();
+          }
+        } catch (e) {}
+      }
+      document.getElementById('tour-step-label').innerText = `${tourIndex + 1} / ${TOUR_STEPS.length}`;
+      document.getElementById('tour-title').innerText = st.title;
+      document.getElementById('tour-text').innerText = st.text;
+      document.getElementById('tour-back-btn').style.visibility = tourIndex === 0 ? 'hidden' : 'visible';
+      document.getElementById('tour-next-btn').innerText = tourIndex === TOUR_STEPS.length - 1 ? '終わる' : '次へ';
+      if (st.target) {
+        const el = document.getElementById(st.target);
+        if (el) {
+          el.classList.add('tour-highlight');
+          setTimeout(() => { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      refreshIcons();
+    }
+    function tourNext() {
+      if (tourIndex >= TOUR_STEPS.length - 1) { endTour(true); return; }
+      tourIndex++;
+      showTourStep();
+    }
+    function tourBack() {
+      if (tourIndex > 0) { tourIndex--; showTourStep(); }
+    }
+    function endTour(completed) {
+      if (completed) { try { localStorage.setItem('burnfit_tour_done', '1'); } catch (e) {} }
+      clearTourHighlight();
+      document.getElementById('tour-bar').classList.add('hidden');
+      tourIndex = -1;
+      switchTab('dashboard');
+      window.scrollTo({ top: 0 });
+    }
+    // 初回（ツアー未完了）のときだけ、アプリを開いたらツアーを自動で始める
+    function maybeAutoStartTour() {
+      let done = false;
+      try { done = localStorage.getItem('burnfit_tour_done') === '1'; } catch (e) { done = false; }
+      if (done) return;
+      startTour();
+    }
+
 
     // =========================================================================
     // コーチとのチャット（アプリ内蔵のルール応答：オフラインで動く）
@@ -2088,8 +2282,8 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       const box = document.getElementById('chat-messages');
       if (!box) return;
       box.innerHTML = chatMsgs.map(m => m.role === 'me'
-        ? `<div class="flex justify-end"><div class="max-w-[85%] bg-orange-500 text-slate-950 text-sm font-semibold rounded-2xl rounded-br-md px-3 py-2 leading-relaxed">${escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`
-        : `<div class="flex justify-start"><div class="max-w-[85%] bg-slate-800 border border-slate-700/60 text-slate-200 text-sm rounded-2xl rounded-bl-md px-3 py-2 leading-relaxed">${escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`
+        ? `<div class="flex justify-end"><div class="max-w-[85%] bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shadow-orange-500/20 text-slate-950 text-sm font-semibold rounded-2xl rounded-br-md px-3 py-2 leading-relaxed">${escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`
+        : `<div class="flex justify-start"><div class="max-w-[85%] bg-slate-800/80 border border-slate-700/50 shadow-md text-slate-200 text-sm rounded-2xl rounded-bl-md px-3 py-2 leading-relaxed">${escapeHtml(m.text).replace(/\n/g, '<br>')}</div></div>`
       ).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -2106,26 +2300,21 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       input.value = '';
       pushChat('me', text);
       respondToChat(text);
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
     function sendChatQuick(text) {
       pushChat('me', text);
       respondToChat(text);
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
     function respondToChat(text) {
       pushChat('coach', coachReply(text));
       renderCoachStartArea();
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     }
 // 旧AI連携（APIキー方式）は廃止。端末に残っているキー類だけ消去する（記録データには触れない）
-try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_ai_provider', 'burnfit_ai_test'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_ai_provider', 'burnfit_ai_test', 'burnfit_guide_autoshow', 'burnfit_guide_autoshow_v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
-    function setCoachSetting(key, val) {
-      if (!coachState.settings) coachState.settings = {};
-      coachState.settings[key] = val;
-      saveCoach();
-    }
     function menuSummaryText() {
       const menu = coachState.menu;
       if (!menu || !menu.items || menu.items.length === 0) return 'メニューがまだ無いみたい。「今日のメニュー作って」と言ってね。';
@@ -2929,7 +3118,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
         `;
         listContainer.appendChild(row);
       });
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function addExerciseToWorkout(id) {
@@ -3038,7 +3227,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
         container.appendChild(card);
       });
 
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function startRoutineWorkout(routineId) {
@@ -3279,7 +3468,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
         container.appendChild(card);
       });
 
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function deleteHistoryEntry(logId) {
@@ -3383,7 +3572,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
 
         container.appendChild(exBlock);
       });
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function updateEditHistorySetField(exIdx, sIdx, field, val) {
@@ -3577,7 +3766,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
 
       state.history.forEach(log => {
         const catsInLog = new Set();
-        log.exercises.forEach(ex => {
+        (log.exercises || []).forEach(ex => {
           const cat = ex.category || 'その他';
           const st = ensureStat(cat);
           const setsCount = ex.sets.length;
@@ -3707,7 +3896,7 @@ try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_
           const daysAgo = Math.floor((today - d) / 86400000);
           if (daysAgo < 0 || daysAgo >= 28) return;
           const idx = Math.floor(daysAgo / 7);
-          log.exercises.forEach(ex => {
+          (log.exercises || []).forEach(ex => {
             const cat = ex.category || 'その他';
             buckets[idx].total += ex.sets.length;
             buckets[idx].perCat[cat] = (buckets[idx].perCat[cat] || 0) + ex.sets.length;
