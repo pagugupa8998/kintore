@@ -528,7 +528,6 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
             <i data-lucide="message-circle" class="w-5 h-5 text-orange-400"></i>
             コーチに相談
           </h3>
-          <button id="ai-mode-btn" onclick="openAiSettings()" class="text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300 rounded-full px-2.5 py-1">AI連携：OFF</button>
         </div>
         <div id="chat-messages" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
         <div class="flex flex-wrap gap-1.5">
@@ -636,81 +635,6 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
         <p id="guide-ng" class="text-xs text-slate-200 leading-relaxed"></p>
       </div>
       <button onclick="closeExerciseGuide()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm py-3 rounded-xl border border-slate-700">閉じる</button>
-    </div>
-    </div>
-  </div>
-
-
-  <!-- ==========================================
-      モーダル: AI連携（Gemini）
-      ========================================== -->
-  <div id="ai-settings-modal" onclick="if(event.target===this)closeAiSettings()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
-    <div class="min-h-full flex items-center justify-center py-2">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
-      <div class="flex justify-between items-start">
-        <h3 class="font-bold text-lg text-white">AI連携（本物の生成AI）</h3>
-        <button onclick="closeAiSettings()" class="text-slate-500 hover:text-slate-300 p-1.5">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">AIの接続先を選んでAPIキー（無料）を入れると、チャットが本物の生成AIになります。メニュー作成もAIの判断でそのまま反映されます。キーはこの端末の中にだけ保存され、選んだ接続先以外には送られません。おすすめはGroq（キーの取得が簡単）。Groqにログインできない場合はOpenRouter（メールアドレスだけで登録できます）。</p>
-      <p id="ai-status" class="text-xs font-bold text-orange-400"></p>
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-slate-400">接続先</label>
-        <select id="ai-provider-select" onchange="onAiProviderChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-          <option value="groq">Groq（おすすめ・無料）</option>
-          <option value="openrouter">OpenRouter（メール登録OK・無料）</option>
-          <option value="gemini">Google Gemini</option>
-        </select>
-      </div>
-      <div class="space-y-2">
-        <label id="ai-key-label" class="text-xs font-bold text-slate-400">Groq APIキー</label>
-        <input id="ai-key-input" type="password" placeholder="gsk_ から始まるキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-      </div>
-      <a id="ai-getkey-link" href="https://console.groq.com/keys" target="_blank" rel="noopener" class="block text-center text-xs font-bold text-orange-400 bg-orange-500/10 border border-orange-500/30 rounded-xl py-2.5">無料キーを取得する（Groq）</a>
-      <div id="ai-howto-groq" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
-        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（Groq）</p>
-        <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
-          <li>上の「無料キーを取得する」ボタンを開く</li>
-          <li>GoogleまたはGitHubアカウントでログイン（初回は登録）</li>
-          <li>「Create API Key」を押す（名前は kintore など適当でOK）</li>
-          <li>表示された「gsk_」から始まるキーをコピーする（この画面でしか全文は見られないので必ずコピー）</li>
-          <li>ここに戻って、上の欄に貼り付けて「保存してON」を押す</li>
-          <li>保存すると自動で接続テストが走る。成功すればAIモード開始</li>
-        </ol>
-      </div>
-      <div id="ai-howto-openrouter" class="hidden bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
-        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（OpenRouter）</p>
-        <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
-          <li>上の「無料キーを取得する」ボタンを開く</li>
-          <li>「Sign up」から登録する（メールアドレスとパスワードだけでもOK。Google/GitHubでも可）</li>
-          <li>ログインできたら「Create Key」を押す（名前は kintore など適当でOK）</li>
-          <li>表示された「sk-or-」から始まるキーをコピーする</li>
-          <li>ここに戻って、上の欄に貼り付けて「保存してON」を押す</li>
-          <li>保存すると自動で接続テストが走る。成功すればAIモード開始（無料モデルを自動で使う設定になっています）</li>
-        </ol>
-      </div>
-      <div id="ai-howto-gemini" class="hidden bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
-        <p class="text-xs font-bold text-slate-300">APIキーの取得手順（Gemini）</p>
-        <ol class="list-decimal list-inside text-[11px] text-slate-400 leading-relaxed space-y-1">
-          <li>上の「無料キーを取得する」ボタンを開く</li>
-          <li>Googleアカウントでログイン（学校のアカウントで作れないときは個人のアカウントで）</li>
-          <li>初回は利用規約に同意する</li>
-          <li>キーが一覧に出ていればそれを使う。無ければ「APIキーを作成」を押す</li>
-          <li>プロジェクトを選ぶ画面では、自動で作られたプロジェクトを選ぶ</li>
-          <li>表示されたキー（「AIza」または「AQ.」から始まる長い文字列）をコピーする（画面を離れる前に必ずコピー）</li>
-          <li>ここに戻って、上の欄に貼り付けて「保存してON」を押す</li>
-          <li>保存すると自動で接続テストが走る。成功すればAIモード開始</li>
-        </ol>
-      </div>
-      <div class="space-y-2">
-        <button onclick="testAiConnection()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm py-3 rounded-xl border border-slate-700">接続テスト（キーが使えるか確認）</button>
-        <p id="ai-test-result" class="text-xs leading-relaxed text-slate-300"></p>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="clearAiKey()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm py-3 rounded-xl border border-slate-700">AIモードをOFF</button>
-        <button onclick="saveAiKey()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold text-sm py-3 rounded-xl">保存してON</button>
-      </div>
     </div>
     </div>
   </div>
@@ -2161,7 +2085,6 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     })();
     function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMsgs.slice(-60))); } catch (e) {} }
     function renderChat() {
- updateAiModeBtn();
       const box = document.getElementById('chat-messages');
       if (!box) return;
       box.innerHTML = chatMsgs.map(m => m.role === 'me'
@@ -2190,283 +2113,13 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       respondToChat(text);
       if (window.lucide) lucide.createIcons();
     }
-    // AIキーがあれば生成AI、無ければ（または失敗したら）内蔵応答で返す
     function respondToChat(text) {
-      if (!getAiKey()) {
-        pushChat('coach', coachReply(text));
-        return;
-      }
-      pushChat('coach', '考え中…');
-      const ph = chatMsgs[chatMsgs.length - 1];
-      askAiCoach(text).then(reply => {
-        ph.text = reply;
-        saveChat();
-        renderChat();
-        renderCoachStartArea();
-        if (window.lucide) lucide.createIcons();
-      }).catch(() => {
-        ph.text = coachReply(text) + '\n（AIに接続できなかったので、内蔵の応答で返したよ）';
-        saveChat();
-        renderChat();
-        if (window.lucide) lucide.createIcons();
-      });
+      pushChat('coach', coachReply(text));
+      renderCoachStartArea();
+      if (window.lucide) lucide.createIcons();
     }
- // =========================================================================
-// AI連携（Google Gemini）：キーはこの端末のlocalStorageにだけ保存
-// =========================================================================
-const AI_KEY_LS = 'burnfit_ai_key';
-const GROQ_KEY_LS = 'burnfit_groq_key';
-const AI_PROVIDER_LS = 'burnfit_ai_provider';
-function getAiProvider() { try { const v = localStorage.getItem(AI_PROVIDER_LS); return ['gemini', 'openrouter'].includes(v)? v: 'groq';} catch (e) { return 'groq';}}
-const OR_KEY_LS = 'burnfit_openrouter_key';
-function aiKeyLs(p) { return p === 'gemini'? AI_KEY_LS: p === 'openrouter'? OR_KEY_LS: GROQ_KEY_LS;}
-function getProviderKey(p) { try { return localStorage.getItem(aiKeyLs(p)) || '';} catch (e) { return '';}}
-function setProviderKey(p, v) { try { if (v) localStorage.setItem(aiKeyLs(p), v); else localStorage.removeItem(aiKeyLs(p));} catch (e) {}}
-function openAiConfig(p) {
-if (p === 'openrouter') return { url: 'https://openrouter.ai/api/v1/chat/completions', models: ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free']};
-return { url: 'https://api.groq.com/openai/v1/chat/completions', models: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant']};
-}
-function getAiKey() { return getProviderKey(getAiProvider());}
-function aiProviderName(p) { return p === 'gemini'? 'Gemini': p === 'openrouter'? 'OpenRouter': 'Groq';}
-function updateAiModeBtn() {
-const b = document.getElementById('ai-mode-btn');
-if (b) b.innerText = getAiKey()? 'AI連携：ON': 'AI連携：OFF';
-const st = document.getElementById('ai-status');
-if (st) {
-let txt = getAiKey()? '現在の状態：AIモード ON（' + aiProviderName(getAiProvider()) + 'で返答します）': '現在の状態：AIモード OFF（内蔵の応答で返答します）';
-const tr = safeParse('burnfit_ai_test', null);
-if (tr && getAiKey() && (tr.provider || 'gemini') === getAiProvider()) txt += tr.ok? ` ／ 前回の接続テスト：成功（${tr.model}）`: ` ／ 前回の接続テスト：失敗（${tr.reason}）`;
-st.innerText = txt;
-}
-}
-function openAiSettings() {
-document.getElementById('ai-key-input').value = '';
-const sel = document.getElementById('ai-provider-select');
-if (sel) sel.value = getAiProvider();
-refreshAiProviderUi();
-updateAiModeBtn();
-document.getElementById('ai-settings-modal').classList.remove('hidden');
-if (window.lucide) lucide.createIcons();
-}
-function closeAiSettings() { document.getElementById('ai-settings-modal').classList.add('hidden');}
-function refreshAiProviderUi() {
-const p = getAiProvider();
-const label = document.getElementById('ai-key-label');
-if (label) label.innerText = aiProviderName(p) + ' APIキー';
-const link = document.getElementById('ai-getkey-link');
-if (link) {
-if (p === 'gemini') { link.href = 'https://aistudio.google.com/apikey'; link.innerText = '無料キーを取得する（Google AI Studio）';}
-else if (p === 'openrouter') { link.href = 'https://openrouter.ai/settings/keys'; link.innerText = '無料キーを取得する（OpenRouter）';}
-else { link.href = 'https://console.groq.com/keys'; link.innerText = '無料キーを取得する（Groq）';}
-}
-const hg = document.getElementById('ai-howto-groq');
-const hm = document.getElementById('ai-howto-gemini');
-const ho = document.getElementById('ai-howto-openrouter');
-if (hg) hg.classList.toggle('hidden', p !== 'groq');
-if (hm) hm.classList.toggle('hidden', p !== 'gemini');
-if (ho) ho.classList.toggle('hidden', p !== 'openrouter');
-const inp = document.getElementById('ai-key-input');
-if (inp) inp.placeholder = p === 'gemini'? 'APIキーを貼り付け': p === 'openrouter'? 'sk-or- から始まるキーを貼り付け': 'gsk_ から始まるキーを貼り付け';
-}
-function onAiProviderChange() {
-const sel = document.getElementById('ai-provider-select');
-try { localStorage.setItem(AI_PROVIDER_LS, sel && ['gemini', 'openrouter'].includes(sel.value)? sel.value: 'groq');} catch (e) {}
-document.getElementById('ai-key-input').value = '';
-refreshAiProviderUi();
-updateAiModeBtn();
-}
-async function saveAiKey() {
-const v = (document.getElementById('ai-key-input').value || '').trim();
-if (!v) { alert('APIキーを入力してください。'); return;}
-setProviderKey(getAiProvider(), v);
-updateAiModeBtn();
-closeAiSettings();
-pushChat('coach', 'AIモードをONにしたよ。接続テストをするね…');
-const r = await testAiConnection(v);
-if (r.ok) pushChat('coach', `接続テスト成功（${r.model} が応答）。これからは生成AIが答えるよ。普通に話しかけてみて。`);
-else pushChat('coach', `キーは保存したけど、接続テストで失敗したよ。理由：${r.reason}。キーのコピーミスがないか、AI連携の設定画面で確認してみて。`);
-}
-async function testGeminiConnection(keyOverride) {
-const key = ((document.getElementById('ai-key-input') || {}).value || '').trim() || (keyOverride || '').trim() || getAiKey();
-const resultEl = document.getElementById('ai-test-result');
-const show = msg => { if (resultEl) resultEl.innerText = msg;};
-if (!key) { show('キーが入力されていません。上の欄にキーを貼ってから押してください。'); return { ok: false, reason: 'キー未入力'};}
-show('接続テスト中…');
-const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-let lastStatus = null;
-for (const model of models) {
-try {
-const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key},
-body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '「OK」とだけ答えてください'}]}], generationConfig: { temperature: 0, maxOutputTokens: 200}})
-});
-if (!res.ok) { lastStatus = res.status; continue;}
-const data = await res.json();
-if (data && Array.isArray(data.candidates)) {
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: true, model, provider: 'gemini', at: localDateStr()}));} catch (e) {}
-show(`接続テスト成功：${model} が応答しました。AIモードが使えます。`);
-updateAiModeBtn();
-return { ok: true, model};
-}
-lastStatus = '応答形式エラー';
-} catch (e) { lastStatus = '通信エラー';}
-}
-let reason;
-if (lastStatus === 400 || lastStatus === 403) reason = 'キーが無効のようです。コピーし直してみてください';
-else if (lastStatus === 429) reason = '無料枠の上限に達しています。時間をおいて試してください';
-else if (lastStatus === '通信エラー') reason = '通信エラーです。ネット接続を確認してください。※このプレビュー画面で開いている場合は通信できません。GitHub Pagesの実際のサイトで開いて試してください';
-else reason = `サーバーから応答がありませんでした（${lastStatus}）`;
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: false, reason, provider: 'gemini', at: localDateStr()}));} catch (e) {}
-show('接続テスト失敗：' + reason);
-updateAiModeBtn();
-return { ok: false, reason};
-}
-async function testOpenAiConnection(keyOverride) {
-const key = ((document.getElementById('ai-key-input') || {}).value || '').trim() || (keyOverride || '').trim() || getAiKey();
-const resultEl = document.getElementById('ai-test-result');
-const show = msg => { if (resultEl) resultEl.innerText = msg;};
-if (!key) { show('キーが入力されていません。上の欄にキーを貼ってから押してください。'); return { ok: false, reason: 'キー未入力'};}
-show('接続テスト中…');
-const cfg = openAiConfig(getAiProvider());
-const models = cfg.models;
-let lastStatus = null;
-for (const model of models) {
-try {
-const res = await fetch(cfg.url, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
-body: JSON.stringify({ model, messages: [{ role: 'user', content: '「OK」とだけ答えてください'}], temperature: 0, max_tokens: 50})
-});
-if (!res.ok) { lastStatus = res.status; if (res.status === 401 || res.status === 429) break; continue;}
-const data = await res.json();
-const txt = data && data.choices && data.choices[0] && data.choices[0].message? (data.choices[0].message.content || ''): '';
-if (txt) {
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: true, model, provider: getAiProvider(), at: localDateStr()}));} catch (e) {}
-show(`接続テスト成功：${model} が応答しました。AIモードが使えます。`);
-updateAiModeBtn();
-return { ok: true, model};
-}
-lastStatus = '応答形式エラー';
-} catch (e) { lastStatus = '通信エラー';}
-}
-let reason;
-if (lastStatus === 401 || lastStatus === 403) reason = 'キーが無効のようです。コピーし直してみてください';
-else if (lastStatus === 429) reason = '無料枠の上限に達しています。時間をおいて試してください';
-else if (lastStatus === '通信エラー') reason = '通信エラーです。ネット接続を確認してください。※このプレビュー画面で開いている場合は通信できません。GitHub Pagesの実際のサイトで開いて試してください';
-else reason = `サーバーから応答がありませんでした（${lastStatus}）`;
-try { localStorage.setItem('burnfit_ai_test', JSON.stringify({ ok: false, reason, provider: getAiProvider(), at: localDateStr()}));} catch (e) {}
-show('接続テスト失敗：' + reason);
-updateAiModeBtn();
-return { ok: false, reason};
-}
-async function testAiConnection(keyOverride) {
-return getAiProvider() === 'gemini'? testGeminiConnection(keyOverride): testOpenAiConnection(keyOverride);
-}
-function clearAiKey() {
-try { localStorage.removeItem(AI_KEY_LS); localStorage.removeItem(GROQ_KEY_LS); localStorage.removeItem(OR_KEY_LS);} catch (e) {}
-updateAiModeBtn();
-closeAiSettings();
-}
-function aiContextText() {
-const st = coachState.settings || {};
-const last = state.history.slice(-3).map(h => `${h.date}: ${h.exercises.map(e => e.name).join('・')}`).join(' / ') || 'なし';
-return `今日の予定は${COACH_DAYS[coachState.nextDay].title}。メニュー完走は${coachState.completedCount}回。現在の条件：場所=${st.mode || 'body'}、時間=${st.time || '20'}分、調子=${st.condition || 'normal'}、目的=${st.purpose || 'hypertrophy'}、筋肉痛で除外中=${(st.sore || []).join('・') || 'なし'}。最近の記録：${last}。`;
-}
-function buildGeminiContents() {
-const msgs = chatMsgs.slice(0, -1).slice(-10); // 末尾の「考え中…」を除く
-const contents = msgs.map(m => ({ role: m.role === 'me'? 'user': 'model', parts: [{ text: m.text}]}));
-while (contents.length && contents[0].role!== 'user') contents.shift();
-return contents;
-}
-function applyAiMenuCommand(text) {
-const m = text.match(/\[MENU([^\]]*)\]/);
-if (!m) return { text, menu: false};
-const params = m[1] || '';
-const get = k => { const mm = params.match(new RegExp(k + '=([^,\\]]+)')); return mm? mm[1].trim(): '';};
-if (!coachState.settings) coachState.settings = { time: '20', condition: 'normal', mode: 'body', purpose: 'hypertrophy', focus: 'auto', rest: 'auto', sore: []};
-const st = coachState.settings;
-const mode = get('mode'); if (['gym', 'body', 'both'].includes(mode)) st.mode = mode;
-const time = get('time'); if (['10', '20', '30', '45'].includes(time)) st.time = time;
-const cond = get('cond'); if (['normal', 'tired', 'genki'].includes(cond)) st.condition = cond;
-const purpose = get('purpose'); if (['hypertrophy', 'strength', 'endurance', 'beginner'].includes(purpose)) st.purpose = purpose;
-const sore = get('sore');
-if (sore) { st.sore = sore.split('・').filter(c => ['胸', '背中', '肩', '腕', '腹筋'].includes(c)); st.soreDate = localDateStr();}
-if (/soreclear/.test(params)) st.sore = [];
-saveCoach();
-const part = get('part');
-if (part && PART_POOL[part]) buildPartMenu(part); else generateCoachMenu();
-return { text: text.replace(/\[MENU[^\]]*\]/, '').trim(), menu: true};
-}
-async function askAiCoach(userText) {
-const key = getAiKey();
-const sys = [
-'あなたは筋トレアプリ「コーチ」です。高校生ユーザーの自宅・ジムでの筋トレを支えます。必ず日本語で、親しみやすく、でも簡潔に答えてください。絵文字は使いません。',
-'' + aiContextText(),
-'',
-'- 会話の流れを踏まえて答える。前に言われた条件（場所・時間・疲れ具合）は覚えている前提で話す。',
-'- メニューを作る・変えると判断したら、返答の最後に必ず1行だけコマンドを書く： [MENU part=背中,mode=gym,time=30,cond=tired,purpose=strength]',
-' - 今日の順番通りでよければ part は書かない。部位の指定があれば part=胸/背中/肩/腕/腹筋。',
-' - mode: gym=ジム、body=自重（家）、both=両方。不明なら省略可。time: 10/20/30/45。cond: normal/tired（疲れた・軽く）/genki（元気・追い込み）。purpose: hypertrophy（筋肥大）/strength（筋力）/endurance（引き締め）/beginner（初心者）。',
-' - 筋肉痛の申告があれば sore=胸 のように追加（複数は sore=胸・背中）。治ったと言われたら soreclear と書く。',
-' - コマンドを書いたら、本文では種目リストや回数を書かない（アプリが下に表示する）。「この内容で組んだよ」の一言でよい。',
-' - コマンド以外の角括弧の指示は書かない。メニューと関係ない相談・雑談ではコマンドを書かない。',
-'- 曖昧で判断に困るときは、勝手に決めずに短く確認する。',
-'- フォームを聞かれたら、手順・効く部位・よくあるミスを具体的に答える。',
-'- 医療的な診断はしない。強い痛みには病院を勧める。',
-'',
-'ユーザー「今日はジムで背中をやりたい。30分くらい」→ あなた「いいね、ジムで背中30分で組むよ。引く種目中心にいこう。\n[MENU part=背中,mode=gym,time=30]」',
-'ユーザー「胸が筋肉痛だから、今日は軽めで」→ あなた「胸は外して、軽めで組むね。無理しないのが正解。\n[MENU cond=tired,sore=胸]」',
-'ユーザー「プロテインっていつ飲むのがいい？」→ あなた「タイミングより1日の合計量が大事だよ。目安は体重×1.6〜2g。トレ後の食事と一緒に摂るのが続けやすいよ。」（コマンドなし）'
-].join('\n');
-if (getAiProvider() !== 'gemini') {
-const msgs = [{ role: 'system', content: sys}];
-const hist = chatMsgs.slice(0, -1).slice(-10).map(m => ({ role: m.role === 'me'? 'user': 'assistant', content: m.text}));
-while (hist.length && hist[0].role !== 'user') hist.shift();
-if (!hist.length) hist.push({ role: 'user', content: userText});
-msgs.push(...hist);
-const gcfg = openAiConfig(getAiProvider());
-const gmodels = gcfg.models;
-let gErr = null;
-for (const model of gmodels) {
-try {
-const res = await fetch(gcfg.url, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
-body: JSON.stringify({ model, messages: msgs, temperature: 0.4, max_tokens: 1000})
-});
-if (!res.ok) { gErr = new Error('HTTP ' + res.status); if (res.status === 401 || res.status === 429) break; continue;}
-const data = await res.json();
-const txt = data && data.choices && data.choices[0] && data.choices[0].message? (data.choices[0].message.content || '').trim(): '';
-if (!txt) { gErr = new Error('empty response'); continue;}
-const applied = applyAiMenuCommand(txt);
-return applied.text + (applied.menu? '\n' + menuSummaryText(): '');
-} catch (e) { gErr = e;}
-}
-throw gErr || new Error('AI request failed');
-}
-const contents = buildGeminiContents();
-if (!contents.length) contents.push({ role: 'user', parts: [{ text: userText}]});
-const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-let lastErr = null;
-for (const model of models) {
-try {
-const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-body: JSON.stringify({ systemInstruction: { parts: [{ text: sys}]}, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 1000}})
-});
-if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue;}
-const data = await res.json();
-const cand = (data.candidates || [])[0];
-const txt = cand && cand.content && cand.content.parts? cand.content.parts.map(x => x.text || '').join('').trim(): '';
-if (!txt) { lastErr = new Error('empty response'); continue;}
-const applied = applyAiMenuCommand(txt);
-return applied.text + (applied.menu? '\n' + menuSummaryText(): '');
-} catch (e) { lastErr = e;}
-}
-throw lastErr || new Error('AI request failed');
-}
+// 旧AI連携（APIキー方式）は廃止。端末に残っているキー類だけ消去する（記録データには触れない）
+try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_ai_provider', 'burnfit_ai_test'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
     function setCoachSetting(key, val) {
       if (!coachState.settings) coachState.settings = {};
@@ -2498,6 +2151,15 @@ throw lastErr || new Error('AI request failed');
       const norm = str => str.replace(/・/g, '');
       const CATS = ['胸', '背中', '肩', '腕', '腹筋'];
       if (!coachState.settings) coachState.settings = { time: '20', condition: 'normal', mode: 'body', purpose: 'hypertrophy', focus: 'auto', rest: 'auto', sore: [] };
+
+      // 体重の申告があれば覚える（タンパク質量やカロリー計算に使う）
+      const wm = t.match(/体重(?:は|が)?(\d{2,3})/) || (t.length <= 9 ? t.match(/^(\d{2,3})(?:kg|キロ)/) : null);
+      if (wm) { const wnum = parseInt(wm[1], 10); if (wnum >= 25 && wnum <= 250 && coachState.userWeight !== wnum) { coachState.userWeight = wnum; saveCoach(); } }
+      if (wm && coachState.userWeight && /プロテイン|タンパク質|たんぱく/.test(t)) { const w2 = coachState.userWeight; return `体重${w2}kgで覚えたよ。タンパク質の目安は1日 ${Math.round(w2 * 1.6)}〜${Math.round(w2 * 2.2)}g。食事で足りない分をプロテインで補うのが基本だよ。`; }
+
+      // 拡張パターン（相談・雑談・計算・フォローアップなど）
+      const extra = extraCoachReply(t);
+      if (extra) return extra;
 
       // フォーム質問（種目名があれば最優先）
       const exName = Object.keys(EXERCISE_GUIDES).find(n => norm(t).includes(norm(n)));
@@ -2531,7 +2193,7 @@ throw lastErr || new Error('AI request failed');
 
       // ヘルプ
       if (/何ができる|使い方|ヘルプ|できること|機能を教/.test(t)) {
-        return 'こんなことができるよ：\n・「今日のメニュー作って」→ Day順のメニュー\n・「背中をやりたい」「ジムで肩トレ」→ 部位と場所を指定\n・「ジムで30分」「疲れたから軽く」「筋力アップで」→ 条件を組み合わせてOK\n・「別のメニューにして」→ 組み合わせを変える\n・「胸が筋肉痛」「筋肉痛治った」→ 除外と解除\n・「ベンチプレスのフォーム教えて」→ やり方\n・「プロテイン必要？」「週何回？」みたいな相談もどうぞ';
+        return 'こんなことができるよ：\n・「今日のメニュー作って」→ Day順のメニュー\n・「背中をやりたい」「ジムで肩トレ」→ 部位と場所を指定\n・「ジムで30分」「疲れたから軽く」「筋力アップで」→ 条件を組み合わせてOK\n・「別のメニューにして」→ 組み合わせを変える\n・「胸が筋肉痛」「筋肉痛治った」→ 除外と解除\n・「ベンチプレスのフォーム教えて」→ やり方\n・「プロテイン必要？」「週何回？」みたいな相談もどうぞ\n・「体重60kg」と言うと、タンパク質やカロリーの目安を計算するよ\n・「腹筋を割りたい」「懸垂できるようになりたい」みたいな目標の相談、「クレアチンって何？」みたいな知識の質問、「励まして」みたいな雑談もOK';
       }
 
       // 記録
@@ -2636,7 +2298,372 @@ throw lastErr || new Error('AI request failed');
         return (notes.length ? `OK、${notes.join('・')}${/作って|メニュー|おすすめ/.test(t) ? 'で組んだよ' : 'に変えたよ'}。\n` : '') + menuSummaryText();
       }
 
-      return 'ごめん、うまく読み取れなかった。こんな言い方ができるよ：\n・「今日のメニュー作って」\n・「背中をやりたい」「ジムで肩を30分」みたいに部位＋条件もOK\n・「胸が筋肉痛だから変えて」「筋肉痛治った」\n・「別のメニューにして」\n・「腕立て伏せのフォーム教えて」\n・「プロテイン必要？」みたいな相談\n・「何ができる？」で一覧が出るよ';
+      const FALLBACKS = [
+        'ごめん、うまく読み取れなかった。こんな言い方ができるよ：\n・「今日のメニュー作って」\n・「背中をやりたい」「ジムで肩を30分」みたいに部位＋条件もOK\n・「胸が筋肉痛だから変えて」「筋肉痛治った」\n・「別のメニューにして」\n・「腕立て伏せのフォーム教えて」\n・「プロテイン必要？」みたいな相談\n・「何ができる？」で一覧が出るよ',
+        'んー、その言い方だと分からなかった。例えばこんな感じで言ってみて：\n・メニュー系：「今日のメニュー作って」「腹筋をやりたい」\n・相談系：「クレアチンって何？」「腹筋を割るには？」\n・計算系：「体重60kg」「ベンチ60kg5回できる」\n・雑談もOK：「励まして」「やる気が出ない」',
+        'ごめん、その言葉はまだ覚えてないみたい。言い方を変えてみて。\n・部位の名前（胸・背中・肩・腕・腹筋）を入れると伝わりやすいよ\n・「何ができる？」と聞くと、できること一覧が出るよ'
+      ];
+      return FALLBACKS[chatMsgs.length % FALLBACKS.length];
+    }
+
+    // =========================================================================
+    // 拡張チャット：相談・知識・計算・雑談・フォローアップのパターン集
+    // どれにも当たらなければ null を返し、通常のメニュー生成フローに渡す
+    // =========================================================================
+    function extraCoachReply(t) {
+      if (/作って|組み直/.test(t) && !/忙しい|時間がない|時間ない/.test(t)) return null;
+      const W = coachState.userWeight || null;
+      const setTopic = k => { if (coachState.chatTopic !== k) { coachState.chatTopic = k; saveCoach(); } };
+      const pad2 = n => String(n).padStart(2, '0');
+      const dstr = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+      // 身長の申告があれば覚える（BMI計算に使う）
+      const hm = t.match(/身長(?:は|が)?(\d{3})/);
+      if (hm) { const hnum = parseInt(hm[1], 10); if (hnum >= 100 && hnum <= 230 && coachState.userHeight !== hnum) { coachState.userHeight = hnum; saveCoach(); } }
+      const H = coachState.userHeight || null;
+
+      // ---- 計算系 ----
+      const m1rm = t.match(/(\d{2,3})(?:kg|キロ)(?:を|で|が)?(\d{1,2})回/);
+      if (m1rm && /1rm|マックス|max|推定|限界/i.test(t)) {
+        const wv = parseInt(m1rm[1], 10), rv = parseInt(m1rm[2], 10);
+        const est = Math.round(wv * (1 + rv / 30) * 2) / 2;
+        return `${wv}kg×${rv}回なら、推定1RM（1回だけ上がる最大重量）は約${est}kgだよ。あくまで計算上の目安で、実際に1回マックスに挑むときはフォームが崩れない範囲で、補助がいる環境でね。`;
+      }
+      if (m1rm && /上がった|挙がった|できた|成功/.test(t)) {
+        const wv = parseInt(m1rm[1], 10), rv = parseInt(m1rm[2], 10);
+        const est = Math.round(wv * (1 + rv / 30) * 2) / 2;
+        return `おお、${wv}kg×${rv}回は立派！推定1RMは約${est}kgだよ。その調子で、次は${wv}kg×${rv + 1}回か、重量を少し上げるかに挑戦してみよう。記録に残すのも忘れずに。`;
+      }
+      if (/bmi/i.test(t) || /身長.*体重|体重.*身長/.test(t)) {
+        if (W && H) {
+          const bmi = Math.round((W / Math.pow(H / 100, 2)) * 10) / 10;
+          const judge = bmi < 18.5 ? 'やや痩せ寄り。筋肉をつけたいなら食べる量を増やすのが近道だよ' : bmi < 25 ? '標準の範囲内。ここから筋肉で体を変えていくのが一番いい時期だよ' : '少し高め。筋トレを続けながら食事を整えれば、体重より見た目が先に変わってくるよ';
+          return `身長${H}cm・体重${W}kgだとBMIは約${bmi}。${judge}。BMIは筋肉量を反映しないから、あくまで目安ね。`;
+        }
+        return 'BMIを出すには身長と体重が要るよ。「身長170cm、体重60kg」みたいに教えてくれれば計算するよ。';
+      }
+      if (/カロリー/.test(t) && /どれくらい|目安|計算|必要|何/.test(t)) {
+        if (W) return `体重${W}kgなら、1日のカロリー目安はこんな感じ：\n・維持：約${W * 33}kcal\n・増量（筋肉をつけたい）：約${W * 38}〜${W * 40}kcal\n・減量：約${W * 29}〜${W * 30}kcal\n活動量で前後するから目安としてね。高校生のうちは極端な減量はしない方がいいよ。`;
+        return 'カロリーの目安は体重から出すよ。「体重60kg」みたいに教えてくれれば、増量・維持・減量の目安を計算するよ。';
+      }
+      if (/タンパク質|たんぱく質|プロテイン/.test(t) && /計算|どれくらい|何g|必要量/.test(t)) {
+        if (W) return `体重${W}kgなら、タンパク質は1日 ${Math.round(W * 1.6)}〜${Math.round(W * 2.2)}g が目安。食品で言うと、鶏むね肉100gで約23g、卵1個で約6g、牛乳200mlで約7g、プロテイン1杯で約20gだよ。`;
+        return 'タンパク質の必要量は体重×1.6〜2.2gだよ。体重を教えてくれれば、君専用の数字で計算するよ。';
+      }
+
+      // ---- フォローアップ（直前の話題を受ける） ----
+      const lastCoachText = (() => { for (let i = chatMsgs.length - 1; i >= 0; i--) { if (chatMsgs[i].role === 'coach') return chatMsgs[i].text; } return ''; })();
+      const inferTopic = () => {
+        if (coachState.chatTopic) return coachState.chatTopic;
+        const lt = lastCoachText;
+        if (/プロテイン|タンパク質/.test(lt)) return 'protein';
+        if (/睡眠|寝/.test(lt)) return 'sleep';
+        if (/クレアチン/.test(lt)) return 'creatine';
+        if (/有酸素|ランニング/.test(lt)) return 'aerobic';
+        if (/腹筋/.test(lt)) return 'abs';
+        if (/ストレッチ|柔軟/.test(lt)) return 'stretch';
+        if (/停滞|伸び悩/.test(lt)) return 'plateau';
+        return '';
+      };
+      const DETAIL = {
+        protein: 'タンパク質をもう少し詳しく。1日の目安は体重×1.6〜2.2g。1回で吸収できる量に上限はないけど、1食20〜40gずつに分けると無駄が少ないよ。食品の含有量の目安：鶏むね肉100g≒23g、卵1個≒6g、納豆1パック≒8g、牛乳200ml≒7g、ツナ缶1個≒12g。食事で7〜8割を摂って、足りない分をプロテインで補うのが現実的だよ。',
+        sleep: '睡眠をもう少し詳しく。筋肉の修復に働く成長ホルモンは、寝入って最初の深い睡眠で多く出る。寝る1時間前はスマホを控えめに、起きる時間をそろえると眠りの質が上がるよ。寝不足が続く週は、重量を伸ばすより「軽めでも継続」に切り替えるのが正解。',
+        creatine: 'クレアチンをもう少し詳しく。クレアチンは筋肉の中に元々ある成分で、短い爆発的な力（ベンチやスクワットの最後の1〜2回）を助ける。飲み方は1日3〜5gを毎日、水に溶かして。タイミングは食後が無難。最初の1〜2週間で体重が少し増えることがあるけど、それは筋肉内の水分で、脂肪じゃないよ。',
+        aerobic: '有酸素をもう少し詳しく。筋肉を落とさず脂肪を落としたいなら、強度は「会話できるけど少し息が上がる」くらい、1回20〜40分が目安。タイミングは筋トレの後か、別の日がおすすめ（筋トレ前に入れると本番の力が落ちる）。ウォーキングなら1日8000歩前後でも十分効果があるよ。',
+        abs: '腹筋をもう少し詳しく。腹筋の線が見えるかどうかは、腹筋の厚さよりも体脂肪の薄さで決まる。男性なら体脂肪率12%前後から線が見え始めることが多い。だから「腹筋トレ＋食事管理＋全身の筋トレ」の3点セット。腹筋だけ毎日やっても、脂肪が上に乗っていたら見えないんだ。',
+        stretch: 'ストレッチをもう少し詳しく。トレ前は「動的」がおすすめ：肩回し、腕振り、軽い腕立てなどで関節を動かしながら温める。トレ後は「静的」：使った部位を痛気持ちいいところで20〜30秒キープ。反動をつけないのがコツだよ。',
+        plateau: '停滞の打ち手をもう少し詳しく。チェック順は①睡眠（7時間ある？）②食事（体重が横ばいなら±200kcal調整）③重量（同じ重量で4週以上止まってない？）④種目（同じメニューが2か月以上続いてない？）。1つずつ変えるのが大事で、全部同時に変えると何が効いたか分からなくなるよ。',
+        bulk: '増量をもう少し詳しく。目安は維持カロリー＋300〜500kcal。体重は週に+0.25kgくらいのペースが、脂肪を増やしすぎないラインだよ。食べるのが苦手なら、間食（おにぎり・バナナ・牛乳）と飲み物カロリー（牛乳・ジュース）を足すのが楽。毎朝同じタイミングで体重を測って、週の平均で判断しよう。',
+        cut: '減量をもう少し詳しく。目安は維持カロリー−300kcal前後、落とすペースは週に体重の0.5%まで。タンパク質は体重×2gをキープすると筋肉が落ちにくい。高校生の時期は体が成長中だから、極端な食事制限は絶対にしないこと。まず「お菓子とジュースを減らす」から始めるのが正解だよ。',
+        frequency: '頻度をもう少し詳しく。同じ部位は、筋肉痛や疲労が抜けてから次をやるのが原則で、目安は48〜72時間あけること。今の3分割ローテーション（胸背中→肩腕→腹筋→休み）は、その間隔が自然に取れる組み方になってるよ。'
+      };
+      const ALT = {
+        protein: 'タンパク質を摂る他の方法なら：間食を「ゆで卵・チーズ・ギリシャヨーグルト・サラダチキン」に置き換えるのが手軽。あと、学校の給食や夕食で肉・魚を少し多めに意識するだけでも積み上がるよ。',
+        aerobic: '有酸素の他の選択肢：階段を使う、通学を早歩きにする、縄跳び、エアロバイク、軽いジョグ。続けられるやつが正解だよ。',
+        abs: '腹筋への他のアプローチ：食事の記録をつける（食べ過ぎの自覚が一番効く）、睡眠を増やす（食欲ホルモンが整う）、姿勢を良くするだけでも見た目は変わるよ。',
+        plateau: '他の打ち手：1週間だけ軽い週（デロード）を入れる、グリップ幅や種目の順番を変える、回数の目標を「重量」から「総回数」に変えてみる。この辺も効くよ。',
+        stretch: '他には、風呂上がりのストレッチは体が温まってて伸ばしやすいよ。寝る前の5分ルーティンにすると習慣化しやすい。',
+        cut: '他には：飲み物を水かお茶に寄せる、夜食をやめる、歩数を増やす。小さいやつの積み重ねが一番続くよ。',
+        bulk: '他には：食事の回数を増やす（3食＋間食2回）、トレ後にすぐ炭水化物＋タンパク質を入れる、のも効くよ。'
+      };
+      const WHY = {
+        protein: '理由は、筋肉の材料がタンパク質だから。トレーニングは「壊す」作業で、材料が足りないと修復が追いつかず、せっかくの刺激が無駄になるんだ。',
+        sleep: '理由は、筋肉の修復と成長ホルモンの分泌が睡眠中に集中するから。寝不足だと同じトレーニングでも伸びが鈍るよ。',
+        aerobic: '理由は、有酸素は脂肪をエネルギーに使う割合が高いから。ただ、やりすぎると筋肉の材料まで使われるから「ほどほど＋筋トレと分ける」が大事なんだ。',
+        stretch: '理由は、温まった筋肉は伸びやすく・切れにくく、可動域が広がるとフォームも安定するから。怪我予防とパフォーマンス両方に効くよ。',
+        frequency: '理由は、筋肉が修復して前より少し強くなるまで（超回復）に48〜72時間かかるから。その前に同じ部位を叩くと、修復が間に合わないんだ。',
+        plateau: '理由として多いのは、体が刺激に慣れたか、回復（食事・睡眠）が追いついてないか。筋肉は「今のままで十分」と判断すると成長を止めるから、少しずつ負荷を上げる必要があるんだ。'
+      };
+      const detailTopicFromText = () => {
+        if (/プロテイン|タンパク質/.test(t)) return 'protein';
+        if (/クレアチン/.test(t)) return 'creatine';
+        if (/有酸素|ランニング/.test(t)) return 'aerobic';
+        if (/睡眠|寝/.test(t)) return 'sleep';
+        if (/腹筋/.test(t)) return 'abs';
+        if (/ストレッチ/.test(t)) return 'stretch';
+        if (/停滞|伸びな/.test(t)) return 'plateau';
+        return '';
+      };
+      if (/詳しく|もっと教えて|深掘り|詳細/.test(t)) {
+        const tp = detailTopicFromText() || inferTopic();
+        if (tp && DETAIL[tp]) { setTopic(tp); return DETAIL[tp]; }
+        return 'どの話を詳しく聞きたい？「プロテインを詳しく」「有酸素を詳しく」みたいに、テーマとセットで聞いてくれれば深掘りするよ。';
+      }
+      if (/他には|ほかに|他の方法|別の方法|ほかは/.test(t)) {
+        const tp = detailTopicFromText() || inferTopic();
+        if (tp && ALT[tp]) return ALT[tp];
+        return '例えばこんな話題もできるよ：食事とタンパク質の計算、サプリ（クレアチンなど）、有酸素の入れ方、停滞期の抜け方、部位を大きくするコツ。どれにする？';
+      }
+      if (/なんで|なぜ|どうして|理由/.test(t)) {
+        const tp = detailTopicFromText() || inferTopic();
+        if (tp && WHY[tp]) return WHY[tp];
+        return 'いい質問。基本の考え方は「筋肉は、刺激（トレ）→材料（食事）→回復（睡眠）のサイクルで育つ」だよ。どの話の理由か、キーワードを入れて聞いてみて。';
+      }
+      if (/やってみる|やってみます|頑張ってみる|がんばる/.test(t)) {
+        return 'その意気！まずは今日の分からいこう。「今日のメニュー作って」と言えばすぐ組むよ。';
+      }
+      if (/やっぱり(いいや|やめる|なし)|もういいや/.test(t)) {
+        return 'OK、無理しないのが一番長続きする。また気が向いたら声かけて。';
+      }
+
+      // ---- 目標・見た目 ----
+      if (/腹筋(を)?(割り|割る)|シックスパック|お腹(を)?(引き締め|へこま)/.test(t)) {
+        setTopic('abs');
+        return '腹筋を割る鍵は、実は腹筋トレそのものより体脂肪を落とすこと。順番は①食事管理（食べ過ぎを止める）②全身の筋トレ（消費を増やす）③腹筋トレ（線を太くする）。今のDay3の腹筋メニューは③として効いてるよ。詳しく聞きたければ「腹筋を詳しく」で。';
+      }
+      if (/痩せたい|ダイエット|体重(を)?(落とし|減らし)|減量したい|脂肪(を)?落とし/.test(t)) {
+        setTopic('cut');
+        return '減量の基本は「消費＞摂取」をゆるく長く続けること。やることは①タンパク質は体重×2gキープ②お菓子・ジュースを減らす③有酸素を週2〜3回20〜30分。高校生は成長期だから、極端な食事制限はダメ。まず2週間、今の生活から−300kcalだけ試そう。体重を教えてくれれば目安カロリーも出すよ。';
+      }
+      if (/太りたい|体重(を)?増やし|バルクアップ|体(を)?大きくしたい/.test(t)) {
+        setTopic('bulk');
+        return '増量（バルクアップ）は「少し食べ過ぎる状態を続ける」のが仕事。目安は維持＋300〜500kcal、タンパク質は体重×1.6〜2g。体重は週+0.25kgペースが理想で、それ以上速いと脂肪が増えやすいよ。食べるのが大変なら間食と牛乳が楽。体重を教えてくれればカロリー目安を計算するよ。';
+      }
+      if (/筋肉(を)?つけたい|ムキムキ|マッチョ|細マッチョ|ゴリマッチョ/.test(t)) {
+        setTopic('muscle');
+        return '筋肉をつける柱は3つだけ：①少しずつ負荷を上げる（前回より1回多く or 少し重く）②タンパク質と総カロリーを満たす③寝る。今の3分割ローテーションは①の仕組みとして十分機能してるよ。あとは継続が全て。3か月続ければ、見た目が変わり始めるラインに乗るよ。';
+      }
+      if (/胸(を)?(大きく|厚く)|胸板(を)?(厚く|作り)/.test(t)) {
+        return '胸を厚くするコツ：①ベンチプレス系で少しずつ重量を伸ばす②胸の上部（インクライン系）も入れる③下ろす動作をゆっくり（3秒）にしてストレッチをかける。今のDay1（胸＋背中）で胸種目が入ってるから、あとは重量の伸びを記録で追うのが大事だよ。';
+      }
+      if (/腕(を)?太く|二頭筋(を)?(太く|大きく)|三頭筋|上腕/.test(t)) {
+        return '腕の太さは、実は二頭筋より三頭筋（腕の裏側）が約2/3を占める。だから太くしたいなら三頭筋の種目（ナロープレス、ディップス、キックバック等）が近道。二頭は「丁寧に、最後まで曲げ切る」がコツだよ。Day2（肩＋腕）で両方入ってるよ。';
+      }
+      if (/肩(を)?(丸く|大きく)|肩幅(を)?広く|メロン肩/.test(t)) {
+        return '丸い肩は「肩の横（中部）」が鍵。サイドレイズ系を丁寧に（反動なし・小指側を少し上げる意識）。あと背中を広げると相対的に肩幅も出て見えるよ。Day2で肩種目が入ってるから、フォーム重視で続けよう。';
+      }
+      if (/背中(を)?(広く|大きく)|広背筋|逆三角形/.test(t)) {
+        return '広い背中の主役は広背筋。ポイントは「腕で引く」じゃなく「肘を後ろ・下に引く」意識と、引いた位置で一瞬止めること。懸垂やラットプル系が王道だよ。Day1（胸＋背中）で背中種目が入ってるから、あとは効かせる意識だね。';
+      }
+      if (/脚(を)?(太く|細く|鍛え)|太もも|ふくらはぎ|下半身/.test(t)) {
+        return 'このアプリのメニューは上半身＋腹筋中心だけど、脚も大事だよ。王道はスクワットとランジ。やり方は記入画面の種目追加から自分で入れることもできるし、「スクワットのフォーム教えて」で図解も出せるよ。部活（テニス）の踏み込みにも直結するよ。';
+      }
+      if (/懸垂/.test(t)) {
+        return '懸垂ができるようになる階段はこれ：①斜め懸垂（机やバーで角度をつける）②ネガティブ（ジャンプで上がって5秒かけて下りる）③ゴムバンド補助④本番1回。週2〜3回、毎回「あと1回できそう」の手前で止めるのが伸びるコツ。1回できたら世界が変わるよ。';
+      }
+      if (/腕立て/.test(t) && /増やし|回数|できるように|連続/.test(t)) {
+        return '腕立ての回数を増やすコツ：①限界の6〜7割の回数でセットを分ける（例：限界20回なら12回×4セット）②週3〜4回に分散③フォームは胸が床につく直前まで。合計回数が週ごとに増えていけばOKだよ。';
+      }
+      if (/姿勢|猫背|巻き肩/.test(t)) {
+        return '猫背・巻き肩には背中と肩の後ろ側を鍛えるのが効くよ。あわせて、胸のストレッチ（ドア枠で胸を開く20〜30秒）もセットで。スマホ首も原因になりやすいから、画面の高さも意識してみて。';
+      }
+      if (/身長(を)?伸ば/.test(t)) {
+        return '身長は遺伝の影響が大きいけど、伸びる余地を最大化するなら「睡眠（成長ホルモンは寝ている間）」「タンパク質とカルシウムを含む食事」「運動の習慣」の3つ。筋トレ自体が身長を止めることは、フォームを守って無理な重量を扱わなければ心配しなくて大丈夫だよ。';
+      }
+
+      // ---- 知識・サプリ ----
+      if (/クレアチン/.test(t)) {
+        setTopic('creatine');
+        return 'クレアチンは、短時間の爆発的な力を助けるサプリで、研究も多く信頼度は高め。飲み方は1日3〜5gを毎日（ローディングは不要）、タイミングは食後が無難。副作用として筋肉内の水分が増えて体重が少し増えることがあるけど、脂肪じゃないよ。もっと知りたければ「クレアチンを詳しく」で。';
+      }
+      if (/bcaa|eaa|アミノ酸/i.test(t)) {
+        return 'BCAA/EAAはアミノ酸のサプリ。食事やプロテインでタンパク質が足りていれば、優先度は低め。買う順番をつけるなら、まず食事→プロテイン→クレアチン、その後だよ。';
+      }
+      if (/ホエイ|ソイ|カゼイン/.test(t)) {
+        return 'プロテインの種類の違い：ホエイは吸収が速くてトレ後に定番、ソイは植物性で腹持ちがいい、カゼインはゆっくり吸収で寝る前向き。迷ったらホエイでOK。味と続けやすさで選ぶのが結局一番だよ。';
+      }
+      if (/カフェイン|プレワークアウト|エナジー/.test(t)) {
+        return 'カフェインは集中力とパフォーマンスを少し上げてくれる。ただし夕方以降に摂ると睡眠の質が落ちて、回復が損なわれるのが落とし穴。エナジードリンクは量が多くなりやすいから、高校生のうちはコーヒー1杯程度までにしておくのが無難だよ。';
+      }
+      if (/サプリ/.test(t)) {
+        return 'サプリの優先順位はこれ：①まず食事と睡眠（土台）②プロテイン（食事で足りない分の補充）③クレアチン（効果の裏付けが強い）。それ以外は基本いらないと思ってOK。高いサプリより、肉と米と睡眠だよ。';
+      }
+      if (/ビタミン|ミネラル/.test(t)) {
+        return 'ビタミン・ミネラルは、普通の食事（野菜・果物・魚・肉をまんべんなく）でだいたい足りるよ。特に筋肉に関係が深いのはビタミンD（魚・日光）と鉄（赤身肉・レバー）。偏食が続くならマルチビタミンで保険をかける程度で十分だよ。';
+      }
+      if (/有酸素|ランニング|ジョギング|ウォーキング|エアロバイク/.test(t)) {
+        setTopic('aerobic');
+        return '有酸素は脂肪を落としたいときの味方。筋肉を守るコツは①筋トレの後か別の日にする②1回20〜40分③息が上がりすぎない強さ。やりすぎると筋肉の材料も使われるから、減量中でも週2〜3回が目安だよ。「有酸素を詳しく」でもっと掘れるよ。';
+      }
+      if (/hiit|タバタ|サーキット/i.test(t)) {
+        return 'HIIT（タバタ式など）は「20秒全力＋10秒休憩×8」のような短時間高強度の方法。時間効率は最強クラスだけど、疲労も強くてフォームが崩れやすい。週1〜2回まで、種目はバーピーやマウンテンクライマーみたいな全身系で。毎日のメニューには入れない方がいいよ。';
+      }
+      if (/何セット|セット数/.test(t)) {
+        return 'セット数の目安：1種目3〜4セットが基本。部位全体では週に10セット前後から始めて、回復が追いつくなら少しずつ増やすのが王道だよ。今のメニューはその範囲で組んであるよ。';
+      }
+      if (!/週/.test(t) && /何回(がいい|やれば|やる)|回数.*目安|レップ/.test(t)) {
+        return '回数の目安は目的で変わるよ：筋力アップ＝1〜5回、筋肥大＝6〜12回（15回くらいまで有効）、筋持久力＝15回以上。共通のコツは「最後の2回がきつい」と感じる重さ・回数にすることだよ。';
+      }
+      if (/休憩|インターバル/.test(t) && /何秒|何分|どれくらい|長さ/.test(t)) {
+        return '休憩（インターバル）の目安：大きい種目（ベンチ・スクワットなど）は2〜3分、小さい種目（レイズ・カールなど）は60〜90秒。息が整って、次のセットでフォームが保てる長さが正解だよ。';
+      }
+      if (/重さ|重量/.test(t) && /決め方|選び方|何キロ|わからな|目安/.test(t)) {
+        return '重さの決め方：目標回数の「最後の2回がきついけどフォームは保てる」重さが正解。軽すぎたら次回+2.5kg、フォームが崩れたら迷わず下げる。記録をつけて少しずつ上げるのが、結局一番速いよ。';
+      }
+      if (/追い込|限界まで|オールアウト|潰れる/.test(t)) {
+        return '限界まで追い込むのは、最後のセットだけにしておくのがおすすめ。全セット潰れるまでやると疲労が溜まって、次回の質が落ちるよ。「あと1〜2回できそう」で止めるのが、長く伸びるやり方だよ。';
+      }
+      if (/パンプ|効いてる感じ|効かせ/.test(t)) {
+        return 'パンプは、筋肉に血液が集まって張る感覚のこと。効いてる証拠の1つではあるけど、パンプ＝成長ではないよ。大事なのは「狙った筋肉で動かす意識（マインドマッスルコネクション）」と、少しずつ負荷を上げることだよ。';
+      }
+      if (/筋肉痛/.test(t) && /仕組み|なぜ|なんで|遅れて|翌日|2日後/.test(t)) {
+        return '筋肉痛（遅発性筋肉痛）は、トレーニングの1〜2日後にピークが来るよ。特に「伸ばされながら力を出す動き（下ろす動作）」で起きやすい。筋肉痛の強さと成長は比例しないから、痛くない＝効いてない、ではないよ。軽い運動や入浴で血流を良くすると楽になることが多いよ。';
+      }
+      if (/超回復/.test(t)) {
+        return '超回復は、トレーニングで疲れた筋肉が48〜72時間かけて回復し、前より少し強くなる現象のこと。だから同じ部位は2〜3日あけるのが基本で、今のローテーションもその間隔で組んであるよ。';
+      }
+      if (/オーバートレーニング|やりすぎ|やる過ぎ/.test(t)) {
+        return 'やりすぎ（オーバートレーニング）のサイン：記録が落ち続ける、眠りが浅い、やる気が出ない、風邪をひきやすい。当てはまったら1週間、量を半分にする「デロード」を入れよう。休むのもトレーニングのうちだよ。';
+      }
+      if (/停滞|伸びない|伸び悩|プラトー|上がらなくなった|頭打ち/.test(t)) {
+        setTopic('plateau');
+        return '停滞期のチェックリスト：①睡眠は7時間ある？②体重は横ばい？（増えてなければ食事を+200kcal）③同じ重量で4週以上止まってない？④同じメニューが2か月以上続いてない？当てはまる所から1つずつ変えよう。「停滞を詳しく」で深掘りできるよ。';
+      }
+      if (/フォーム.*大事|重量.*大事|どっちが大事|フォームと重量/.test(t)) {
+        return '結論は「フォームが先、重量は後」。フォームが崩れた重量は、狙った筋肉じゃなく関節に逃げてることが多いよ。ただし、永遠に軽いままでは成長も止まるから、正しいフォームで扱える範囲で少しずつ上げるのが正解だよ。';
+      }
+      if (/スーパーセット|ドロップセット/.test(t)) {
+        return 'スーパーセットは2種目を休憩なしで続ける方法、ドロップセットは限界後にすぐ重量を落として続ける方法。どっちも時短と追い込みには効くけど、疲労も強いから「最後の種目だけ」みたいに部分使いがおすすめだよ。';
+      }
+      if (/チートデイ/.test(t)) {
+        return 'チートデイは減量中に1日だけ好きに食べる日。気持ちのリセットにはなるけど、週1で暴食すると減量分が戻りやすい。やるなら「好きな物を1食だけ」に留めるのが現実的だよ。高校生の減量はそもそもゆるくが基本だよ。';
+      }
+      if (/朝トレ|朝.*筋トレ|夜トレ|夜.*筋トレ|時間帯|いつやる/.test(t)) {
+        return '朝トレと夜トレ、効果の差は小さいよ。大事なのは「続けられる時間帯」。朝は習慣化しやすい、夜は体が温まって力が入りやすい、がそれぞれの利点。寝る直前の激しい運動は睡眠を邪魔することがあるから、夜なら就寝2時間前までが目安だよ。';
+      }
+      if (/空腹|食後/.test(t) && /トレ|筋トレ|運動/.test(t)) {
+        return '空腹のままのトレーニングは力が出にくいから、1〜2時間前に軽く炭水化物（おにぎり・バナナなど）を入れるのがおすすめ。食後すぐは消化に悪いから、普通の食事なら1.5〜2時間あけよう。トレ後は1時間以内を目安に、タンパク質＋炭水化物を摂れれば十分だよ。';
+      }
+
+      // ---- 体の状態・生活 ----
+      if (/眠い|眠たい|寝不足/.test(t)) {
+        return '眠い日は無理に追い込む日じゃないよ。選択肢は2つ：軽めメニューで動いて血流を良くするか、今日は休んで睡眠を優先するか。寝不足が続くと記録も落ちるから、休む判断は正解のうちだよ。「軽くして」と言えば軽めに組み直すよ。';
+      }
+      if (/だるい|体が重い|しんどい|きつい/.test(t)) {
+        return '体が重い日は、疲労が溜まってるサインかもしれない。今日は軽めに切り替えるか、ストレッチだけの日でもいいよ。「軽くして」と言えば、その場で軽めメニューに組み直すよ。';
+      }
+      if (/風邪|熱がある|体調(が)?(悪い|不良)|咳|のどが痛|喉が痛/.test(t)) {
+        return '体調が悪い日は休むのが正解。熱や咳があるときに無理をすると長引くよ。回復してから、最初の1回は軽めで様子見にしよう。お大事に。';
+      }
+      if (/(腰|肩|肘|膝|手首|首|関節).{0,4}(痛|いた)/.test(t) || /痛くて(でき|やれ)ない/.test(t)) {
+        return '関節や腰の「痛み」は筋肉痛とは別物。その動きで痛む種目は今日は中止して、痛まない範囲の種目に替えよう。鋭い痛み・しびれ・数日続く痛みは、無理せず病院や整形外科で見てもらってね。フォームの見直しも大事だよ。';
+      }
+      if (/怪我|ケガ|捻挫|肉離れ/.test(t)) {
+        return '怪我の箇所は完全に休ませるのが最優先。痛みが引くまでは、その部位と、痛む動きは避けて。腫れや内出血がある、痛みが強い場合は病院で診てもらってね。治ってからも、最初の1〜2回は軽い負荷で様子見だよ。';
+      }
+      if (/つった|つりそう|こむら返り|足がつ/.test(t)) {
+        return 'つったときは、ゆっくり逆方向に伸ばしてあげて。予防には水分とミネラル（塩分・カリウム・マグネシウム）、あとウォームアップ不足も原因になるよ。トレ前に水をコップ1杯飲む習慣がおすすめだよ。';
+      }
+      if (/お腹(が)?(すいた|空いた|へった|減った)|腹へった/.test(t)) {
+        return 'お腹すいたね。トレ前なら、おにぎり・バナナ・カステラみたいな炭水化物がすぐエネルギーになるよ。トレ後なら、タンパク質のあるもの（卵・チキン・ヨーグルト）を足すと完璧だよ。';
+      }
+      if (/水分|水(を)?(どれくらい|何リットル|飲む量)/.test(t)) {
+        return '水分の目安：1日1.5〜2リットル前後、トレーニング中は15〜20分ごとに一口ずつ。喉が渇く前に飲むのがコツだよ。汗をたくさんかく日は、塩分も少し一緒に摂ると吸収がいいよ。';
+      }
+      if (/お酒|アルコール|飲酒/.test(t)) {
+        return 'まず前提として、未成年の飲酒は法律で禁止だよ。その上で一般論だけ：アルコールは筋肉の合成を妨げて睡眠の質も落とすから、筋トレとの相性は悪いと言われてるよ。';
+      }
+      if (/忙しい|時間がない|時間ない|忙しくて/.test(t)) {
+        setTopic('busy');
+        coachState.settings.time = '10';
+        saveCoach();
+        generateCoachMenu();
+        return '忙しい日は10分だけでも勝ち。時短メニューに切り替えたよ。\n' + menuSummaryText();
+      }
+      if (/暑い|熱中症/.test(t)) {
+        return '暑い日は無理しないで。水分と塩分をこまめに、セット間の休憩は長めでOK。少しでも気持ち悪くなったら即中止だよ。室内でも熱中症は起きるからね。';
+      }
+
+      // ---- 記録の詳細 ----
+      if (/今週.*(何回|何日|回数)/.test(t)) {
+        const monday = new Date(); const diff = (monday.getDay() + 6) % 7; monday.setDate(monday.getDate() - diff);
+        const weekStart = dstr(monday);
+        const week = state.history.filter(h => h.date >= weekStart).length;
+        return `今週はここまで ${week} 回やったよ（合計 ${state.history.length} 回）。週3〜4回ペースなら上出来。残りの日は今日のDayをこなせば十分だよ。`;
+      }
+      if (/連続|ストリーク|何日連続/.test(t)) {
+        const days = new Set(state.history.map(h => h.date));
+        let streak = 0; const cur = new Date();
+        if (!days.has(dstr(cur))) cur.setDate(cur.getDate() - 1);
+        while (days.has(dstr(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+        return streak > 0 ? `直近の連続記録は ${streak} 日だよ。途切れても大丈夫、大事なのは「やめない」こと。今日やればまた積み上がるよ。` : '直近の連続記録はまだ無いみたい。今日の1回から始めよう。';
+      }
+
+      // ---- 雑談・メタ ----
+      if (/部活|テニス/.test(t)) {
+        return '部活（ソフトテニス）お疲れさま。テニスは肩・体幹・下半身の連動が大事だから、今やってる肩トレと腹筋はそのままスマッシュやサーブの安定に効いてくるよ。部活で疲れた日は、軽めメニューに切り替えてOKだよ。';
+      }
+      if (/勉強|テスト期間|受験|学校/.test(t)) {
+        return '勉強と筋トレの両立は、実は相性がいいよ。運動後は集中力が上がるって話もあるし、短時間でも体を動かすと頭が切り替わる。テスト期間は10分メニューで「続ける」だけ守れば十分だよ。';
+      }
+      if (/天気/.test(t)) {
+        return '天気はこっちからは見えないんだ。でも室内トレなら天気は関係なし、ということで今日もいこう。「今日のメニュー作って」で組むよ。';
+      }
+      if (/名前|何て呼べば|誰|何者/.test(t)) {
+        return '僕はこのアプリのコーチ。メニューを組んだり、フォームや食事の相談に乗ったりする存在だよ。気軽に「コーチ」でOK。';
+      }
+      if (/暇|ひま/.test(t)) {
+        return '暇なら軽く体を動かすチャンスだね。今日のメニューをやる？それともストレッチの話でもする？「今日のメニュー作って」と言えばすぐ組むよ。';
+      }
+      if (/お疲れ|おつかれ/.test(t)) {
+        return 'お疲れさま！今日も一日よく頑張ったね。軽くストレッチして、しっかり食べて寝るのが、明日の自分への一番の投資だよ。';
+      }
+      if (/おやすみ/.test(t)) {
+        return 'おやすみ。筋肉は寝ている間に育つから、今日のトレーニングの仕上げは睡眠だよ。いい夢見てね。';
+      }
+      if (/励まし|応援して|元気(を)?出して|名言|モチベ(を)?上げ/.test(t)) {
+        setTopic('motivation');
+        const MOTIV = [
+          '「筋肉は裏切らない」って言うけど、正確には「続けた人だけを裏切らない」だと思うよ。今日の1回が、3か月後の体を作ってるよ。',
+          'すごい人と君の差は、才能より「休み明けに戻ってきた回数」だったりする。戻ってくる限り、勝ち続けてるよ。',
+          'やる気は、動き始めてから湧いてくるもの。やる気が出るのを待たずに、まず1セット。それが合図になるよ。',
+          '完璧な1回より、不完全でも続く10回。今日のメニューは完璧じゃなくていい、終わらせるだけで100点だよ。'
+        ];
+        return MOTIV[chatMsgs.length % MOTIV.length];
+      }
+      if (/ごめん/.test(t)) {
+        return '全然気にしないで。さ、仕切り直していこう。何か手伝おうか？';
+      }
+      if (/違う|そうじゃない|ちがう/.test(t)) {
+        return 'ごめん、読み違えたみたい。どういうことか、もう少しだけ教えて。例えば「部位の名前」や「何を知りたいか」を入れると伝わりやすいよ。';
+      }
+      if (/わからない|分かんない|わからん|意味がわから/.test(t)) {
+        return 'OK、かみ砕いて言うね。困ったらこの3つだけ覚えて：「今日のメニュー作って」でメニュー、「（種目）のフォーム教えて」でやり方、「何ができる？」で一覧。あとは普通に質問してくれれば、だいたい答えるよ。';
+      }
+      if (/彼女|結婚|恋愛|好きな人/.test(t)) {
+        return 'そっちの相談は専門外だなあ（笑）。でも、自信のある体つきは普通にプラスだと思うよ。まず今日の分を終わらせよう。';
+      }
+      if (/ダンベル(しか|だけ)ない|家にダンベル/.test(t)) {
+        return 'ダンベルだけでも十分戦えるよ。プレス、ロウ、レイズ、カール、スクワットまで全身いける。「ジムで作って」と言えばダンベルでもできる種目が多めに入るし、自重と混ぜるなら「両方で作って」がおすすめだよ。';
+      }
+      if (/器具(が)?(ない|なし)|道具(が)?(ない|なし)|何もない/.test(t)) {
+        return '器具なしでも大丈夫、自重メニューが本業だよ。「自重で作って」と言えば、腕立て・スクワット・プランクみたいな器具なし種目だけで組むよ。';
+      }
+      if (/始め方|開始(の)?(仕方|方法)|どうやって始め|スタート(の)?(仕方|方法)/.test(t)) {
+        return '始め方は簡単：メニューを組んだら、チャットの下に出る「このメニューで開始する」ボタンを押すだけ。記入画面に飛んで、種目ごとに回数や重さを記録していくよ。種目の「やり方」ボタンで図解も見られるよ。';
+      }
+      if (/すごい|やったー|できたー/.test(t) && t.length <= 12) {
+        return 'いいね、その調子！小さい成功を積むのが一番の近道だよ。';
+      }
+      if (t.length <= 6 && /^(うん|はい|そうだね|なるほど|へえ|ふーん|おっけー|オッケー|ok|りょうかい|了解)$/i.test(t)) {
+        const ACK = [
+          'うんうん。で、今日のトレーニングはどうする？「今日のメニュー作って」で組むよ。',
+          '了解。何か聞きたいことがあればどうぞ。食事やフォームの相談もOKだよ。',
+          'おっけー。また必要になったら声かけて。'
+        ];
+        return ACK[chatMsgs.length % ACK.length];
+      }
+      return null;
     }
 
     // --- レストタイマー機能（終了時刻ベース：バックグラウンドでもズレない） ---
