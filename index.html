@@ -2243,27 +2243,23 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       refreshIcons();
     }
     function tourNext() {
-      if (tourIndex >= TOUR_STEPS.length - 1) { endTour(true); return; }
+      if (tourIndex >= TOUR_STEPS.length - 1) { endTour(); return; }
       tourIndex++;
       showTourStep();
     }
     function tourBack() {
       if (tourIndex > 0) { tourIndex--; showTourStep(); }
     }
-    function endTour(completed) {
-      if (completed) { try { localStorage.setItem('burnfit_tour_done', '1'); } catch (e) {} }
+    function endTour() {
       clearTourHighlight();
       document.getElementById('tour-bar').classList.add('hidden');
       tourIndex = -1;
       switchTab('dashboard');
       window.scrollTo({ top: 0 });
     }
-    // 初回（ツアー未完了）のときだけ、アプリを開いたらツアーを自動で始める
+    // アプリを開いたら、使い方ツアーを自動で始める（毎回）
     function maybeAutoStartTour() {
-      let done = false;
-      try { done = localStorage.getItem('burnfit_tour_done') === '1'; } catch (e) { done = false; }
-      if (done) return;
-      startTour();
+      try { startTour(); } catch (e) {}
     }
 
 
@@ -2313,7 +2309,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
       refreshIcons();
     }
 // 旧AI連携（APIキー方式）は廃止。端末に残っているキー類だけ消去する（記録データには触れない）
-try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_ai_provider', 'burnfit_ai_test', 'burnfit_guide_autoshow', 'burnfit_guide_autoshow_v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+try { ['burnfit_ai_key', 'burnfit_groq_key', 'burnfit_openrouter_key', 'burnfit_ai_provider', 'burnfit_ai_test', 'burnfit_guide_autoshow', 'burnfit_guide_autoshow_v2', 'burnfit_tour_done'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
     function menuSummaryText() {
       const menu = coachState.menu;
