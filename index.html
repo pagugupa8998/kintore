@@ -632,17 +632,19 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     .g-floor { stroke: #475569; stroke-width: 2; }
     .g-fill { fill: #fb923c; }
   </style>
-  <div id="tour-bar" class="hidden fixed left-0 right-0 z-50 px-4" style="bottom: calc(5.25rem + env(safe-area-inset-bottom))">
-    <div class="max-w-md mx-auto bg-slate-900 border border-orange-500/40 rounded-3xl shadow-2xl p-4 space-y-2 animate-scaleUp">
-      <div class="flex items-center justify-between">
-        <span id="tour-step-label" class="text-[11px] font-black text-orange-400">1 / 10</span>
-        <button onclick="endTour()" class="text-[11px] font-bold text-slate-400 hover:text-slate-200">ツアーを終わる</button>
+  <div id="tour-bar" class="hidden fixed left-0 right-0 z-50 px-3" style="bottom: calc(4.75rem + env(safe-area-inset-bottom))">
+    <div class="max-w-md mx-auto bg-slate-900 border border-orange-500/40 rounded-2xl shadow-2xl px-3.5 py-2.5 animate-scaleUp">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 min-w-0">
+          <span id="tour-step-label" class="text-[10px] font-black text-orange-400 shrink-0">1/12</span>
+          <span id="tour-title" class="font-black text-white text-sm truncate"></span>
+        </span>
+        <button onclick="endTour()" class="text-[10px] font-bold text-slate-400 shrink-0">✕ 終わる</button>
       </div>
-      <h3 id="tour-title" class="font-black text-white text-base"></h3>
-      <p id="tour-text" class="text-xs text-slate-300 leading-relaxed"></p>
-      <div class="flex gap-2 pt-1">
-        <button id="tour-back-btn" onclick="tourBack()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm py-2.5 rounded-xl border border-slate-700">戻る</button>
-        <button id="tour-next-btn" onclick="tourNext()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold text-sm py-2.5 rounded-xl shadow-lg shadow-orange-500/20">次へ</button>
+      <p id="tour-text" class="text-[11px] text-slate-300 leading-relaxed mt-1"></p>
+      <div class="flex gap-2 mt-2">
+        <button id="tour-back-btn" onclick="tourBack()" class="flex-1 bg-slate-800 text-slate-200 font-bold text-xs py-1.5 rounded-lg border border-slate-700">戻る</button>
+        <button id="tour-next-btn" onclick="tourNext()" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 font-extrabold text-xs py-1.5 rounded-lg">次へ</button>
       </div>
     </div>
   </div>
@@ -2190,18 +2192,18 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
     // 使い方ツアー：実際の画面を移動しながら1つずつ案内する
     // =========================================================================
     const TOUR_STEPS = [
-      { tab: 'dashboard', target: null, title: 'ようこそ！', text: 'このアプリは筋トレの記録アプリです。「次へ」を押すと、実際の画面を移動しながら使い方を1つずつ案内します。途中でやめたいときは「ツアーを終わる」を押してください。' },
-      { tab: 'dashboard', target: 'tour-stats', title: 'ホームの数字', text: '上の3つの数字は、今週の記録（回数）・総セット数・総ボリューム（総重量）です。トレーニングを完了すると自動で増えていきます。' },
-      { tab: 'dashboard', target: 'tour-hero', title: 'トレーニングの始め方', text: '「クイックスタート」を押すと、その場で自由なトレーニングを始められます。「ルーティンを選ぶ」は、登録しておいたメニューから始めるボタンです。' },
-      { tab: 'dashboard', target: 'tour-menu-entry', title: 'メニューはおまかせ', text: '今日のメニューを決めるのが面倒なときは「メニューを作る」へ。コーチとチャットしながら、今日のメニューを自動で作れます。' },
-      { tab: 'coach', target: 'chat-input', title: 'コーチとチャット', text: 'ここがメニュー生成の画面です。下の入力欄に「今日のメニュー作って」「ジムで背中を30分」「胸が筋肉痛だから変えて」のように送ると、条件に合ったメニューができます。次のステップで実際に作ってみます。' },
-      { tab: 'coach', target: 'chat-messages', action: 'genMenu', title: 'メニューの作り方', text: 'チャットに送ると、こんなふうにメニューが作られます。「別のメニューにして」で作り直し、「ジムで20分」「胸が筋肉痛だから変えて」「軽くして」で条件の変更もできます。部位を指定すれば、その部位だけのメニューにもなります。' },
-      { tab: 'coach', target: 'coach-start-area', title: 'メニューで始める', text: 'メニューができると、ここに「このメニューで開始する」ボタンが出ます。押すと記録画面にそのまま進めます。全部やり終えると、メニューは次のDay（Day1 胸＋背中 → Day2 肩＋腕 → Day3 腹筋）に自動で進みます。' },
-      { tab: 'workout', target: null, title: '記録する画面', text: 'トレーニングを始めると、ここに種目が出ます。セットごとに重量と回数を入力してチェックを押すと記録されます。各種目の「やり方」ボタンでは図解も見られます。休憩タイマー（インターバル）もこの画面にあります。' },
-      { tab: 'routine', target: null, title: 'ルーティン', text: 'よく使うメニューはここに登録しておけます。右上の「作成」から名前と種目を登録すると、次からは選ぶだけでそのメニューで始められます。' },
-      { tab: 'history', target: null, title: '履歴', text: '過去の記録はカレンダーで振り返れます。日付を押すとその日の内容が出て、編集や削除もできます。矢印で前月・次月にも移れます。' },
-      { tab: 'dashboard', target: 'tour-analytics', title: 'トレーニング分析', text: 'ホームの下の方には分析があります。部位ごとの割合、バランスのドーナツグラフ、部位ごとの記録、直近4週間の推移、アドバイスが見られます。' },
-      { tab: 'dashboard', target: 'tour-backup', title: '大事：バックアップ', text: '記録はこの端末の中にだけ保存されています。ときどき「書き出す」で保存しておくと、機種変更のときに「読み込む」で戻せます。これで案内は終わりです。お疲れさま！' }
+      { tab: 'dashboard', target: null, title: 'ようこそ！', text: '「次へ」を押すと、実際の画面を移動しながら1つずつ案内します。やめるときは右上の「✕ 終わる」。' },
+      { tab: 'dashboard', target: 'tour-stats', title: 'ホームの数字', text: '今週の回数・総セット数・総ボリューム（総重量）です。トレーニングを終えると自動で増えます。' },
+      { tab: 'dashboard', target: 'tour-hero', title: 'トレーニングの始め方', text: '「クイックスタート」で自由なトレーニング開始。「ルーティンを選ぶ」は登録したメニュー用です。' },
+      { tab: 'dashboard', target: 'tour-menu-entry', title: 'メニューはおまかせ', text: '「メニューを作る」を押すと、コーチが今日のメニューを考えてくれる画面に移ります。' },
+      { tab: 'coach', target: 'chat-input', title: 'コーチの画面', text: 'ここでチャットします。下の入力欄に言葉を入れて「送信」を押すだけです。' },
+      { tab: 'coach', target: 'chat-messages', action: 'genMenu', title: 'メニューの作り方', text: 'いま実際にメニューを作ってみました。「別のメニューにして」で作り直し、「ジムで20分」「胸が筋肉痛だから変えて」で条件も変えられます。' },
+      { tab: 'coach', target: 'coach-start-area', title: 'メニューで始める', text: '「このメニューで開始する」を押すと記録画面に進みます。全部終えると次のDay（胸＋背中→肩＋腕→腹筋）に進みます。' },
+      { tab: 'workout', target: null, title: '記録する画面', text: 'セットごとに重量と回数を入れてチェックを押します。各種目の「やり方」で図解、休憩タイマーもここです。' },
+      { tab: 'routine', target: null, title: 'ルーティン', text: 'よく使うメニューを登録しておく場所です。右上の「作成」から登録すると、次から選ぶだけで開始できます。' },
+      { tab: 'history', target: null, title: '履歴', text: '日付を押すとその日の記録が出ます。過去の記録の編集・削除もここからできます。' },
+      { tab: 'dashboard', target: 'tour-analytics', title: 'トレーニング分析', text: '部位ごとの割合、バランスのグラフ、直近4週間の推移、アドバイスが見られます。' },
+      { tab: 'dashboard', target: 'tour-backup', title: '大事：バックアップ', text: '記録はこの端末の中にだけ保存されています。ときどき「書き出す」で保存しておいてください。お疲れさま！' }
     ];
     let tourIndex = -1;
     function clearTourHighlight() {
@@ -2226,7 +2228,7 @@ Make sure disabled buttons don't get the pointer cursor. */:disabled{cursor:defa
           }
         } catch (e) {}
       }
-      document.getElementById('tour-step-label').innerText = `${tourIndex + 1} / ${TOUR_STEPS.length}`;
+      document.getElementById('tour-step-label').innerText = `${tourIndex + 1}/${TOUR_STEPS.length}`;
       document.getElementById('tour-title').innerText = st.title;
       document.getElementById('tour-text').innerText = st.text;
       document.getElementById('tour-back-btn').style.visibility = tourIndex === 0 ? 'hidden' : 'visible';
